@@ -126,11 +126,11 @@ function matiere(gr){
  cur=null;
  if(gr==="exam"){
   const E=[["all","Tout mélangé","Les 11 cours"],...GROUPES.filter(([g])=>coursDe(g).length).map(([g,nom])=>[g,nom,coursDe(g).length+" cours"])];
-  $("#matiere").innerHTML=`<div class="bar"><button class="back" data-go="home">‹ Accueil</button><h2>Examens blancs</h2></div><p class="tip l">20 questions, sans correction avant la fin, puis ta note sur 20 et la correction de chaque erreur. Il y a aussi un examen dans chaque cours.</p><div class="chaps">${E.map(([k,nom,sous])=>`<button class="chap exam" data-exam="${k}"><span class="th"><img src="img/i-m-${k==="all"?"exam":k==="cg"?"cg":k}.webp" alt=""></span><span class="ci"><small>${sous}</small><b>${nom}</b><span class="best">${bestEx(k)}</span></span></button>`).join("")}</div>`;
+  $("#matiere").innerHTML=`<div class="bar"><button class="back" data-go="home">Accueil</button><h2>Examens blancs</h2></div><p class="tip l">20 questions, sans correction avant la fin, puis ta note sur 20 et la correction de chaque erreur. Il y a aussi un examen dans chaque cours.</p><div class="chaps">${E.map(([k,nom,sous])=>`<button class="chap exam" data-exam="${k}"><span class="th"><img src="img/i-m-${k==="all"?"exam":k==="cg"?"cg":k}.webp" alt=""></span><span class="ci"><small>${sous}</small><b>${nom}</b><span class="best">${bestEx(k)}</span></span></button>`).join("")}</div>`;
   return show("matiere");
  }
  const G=GROUPES.find(g=>g[0]===gr),L=coursDe(gr),m=mGroupe(L);
- $("#matiere").innerHTML=`<div class="bar"><button class="back" data-go="home">‹ Accueil</button><h2>${G[1]}</h2></div>
+ $("#matiere").innerHTML=`<div class="bar"><button class="back" data-go="home">Accueil</button><h2>${G[1]}</h2></div>
  <div class="today"><img class="mhead" src="img/i-m-${gr}.webp" alt=""><div><small>${G[2]}</small><b>${pc(m)} maîtrisé</b><span>${pl(L.length,"chapitre")} · touche un chapitre pour voir son chemin</span></div></div>
  <div class="chaps">${L.map(carteCours).join("")}</div>
  <button class="go alt" data-exam="${gr}"><img class='ico i' src='img/i-examen.webp' alt=''> Examen : ${G[1]}<small style="display:block;font-size:13px">${bestEx(gr)}</small></button>`;
@@ -156,7 +156,7 @@ function cours(id){
  const r=document.documentElement.style;r.setProperty("--col",cur.col);r.setProperty("--coltxt",cur.txt);
  const E=etapes(cur),sug=conseil(cur),m=coursM(cur),M=methodes(cur);
  const petits=M.filter(x=>!x[3]);if(petits.length%2)petits[petits.length-1][4]=1;
- $("#cours").innerHTML=`<div class="bar">${coursDe(cur.groupe).length>1?`<button class="back" data-mat="${cur.groupe}">‹ ${esc(GROUPES.find(g=>g[0]===cur.groupe)[1])}</button>`:`<button class="back" data-go="home">‹ Accueil</button>`}<h2>${esc(coursDe(cur.groupe).length>1?cur.nom:GROUPES.find(g=>g[0]===cur.groupe)[1])}</h2></div>
+ $("#cours").innerHTML=`<div class="bar">${coursDe(cur.groupe).length>1?`<button class="back" data-mat="${cur.groupe}">${esc(GROUPES.find(g=>g[0]===cur.groupe)[1])}</button>`:`<button class="back" data-go="home">Accueil</button>`}<h2>${esc(coursDe(cur.groupe).length>1?cur.nom:GROUPES.find(g=>g[0]===cur.groupe)[1])}</h2></div>
  <div class="hero2" style="--col:${cur.col}"><span class="th ic">${iconeCours(cur)}</span><div><small>${esc(cur.mat)}</small><p>${esc(cur.sous)}</p><span class="mbar"><i style="width:${m*100}%"></i></span><span class="mt">${pc(m)} maîtrisé</span></div></div>
  <h3 class="mh">Le chemin conseillé</h3><p class="tip l">Tout est ouvert : commence où tu veux. Chaque étape est une petite leçon de 3 à 5 minutes.</p>
  <ol class="path">${E.map((e,i)=>{const pm=maitrise(partItems(cur,e.p)),md=medal(pm),is=sug&&sug.p===e.p;return`<li class="${i%2?"r":""}"><button class="node ${md}${is?" next":""}" data-lecon="${cur.id}|${e.p}"><span class="dot">${md?`<img src="img/i-${md}.webp" alt="${MEDLAB[md]}">`:i+1}</span><span class="nl"><small>${esc(e.lab)}${is?" · <b class='cons'>conseillé</b>":""}</small><b>${esc(e.titre)}</b><span class="mt">${pc(pm)}${md?" · "+MEDLAB[md]:""}</span></span></button></li>`}).join("")}
