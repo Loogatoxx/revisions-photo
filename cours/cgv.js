@@ -29,7 +29,7 @@ quiz:[
 ["Quelle idée retenir du portrait d'Arrias pour un essai ?",["parler fort et sûr de soi ne veut pas dire avoir raison","il faut toujours croire les experts","les rumeurs sont toujours fausses","l'expérience est inutile"],"Arrias sert d'exemple pour les faux experts et l'assurance trompeuse : le ton ne prouve rien.",4],
 /* 5. Cours n°2 */
 ["Que dit l'image étudiée en cours (une peinture de dissection) ?",["pour comprendre le corps, on l'ouvre et on regarde","il suffit de croire ce que disent les anciens","il faut éviter d'observer","le corps ne se comprend pas"],"On ne se contente plus de croire : on regarde. C'est l'observation médicale du corps humain.",5],
-["D'après le document 2, comment se rapprocher de la vérité ?",["par l'expérimentation","par la rumeur","par l'aplomb","par l'effet de groupe"],"L'expérimentation permet de vérifier : on passe de croire à savoir.",5],
+["Comment se rapprocher de la vérité ?",["par l'expérimentation","par la rumeur","par l'aplomb","par l'effet de groupe"],"L'expérimentation permet de vérifier : on passe de croire à savoir.",5],
 ["Pourquoi certaines théories ne sont-elles pas encore démontrées ?",["les outils scientifiques ne le permettent pas encore","les scientifiques refusent de les tester","elles sont toujours fausses","personne n'a eu l'idée d'y penser"],"Parfois la théorie vient avant les instruments capables de la vérifier.",5],
 ["Que montre l'exemple des ondes gravitationnelles ?",["des ondes prévues en 1915 et détectées en 2015","une rumeur démentie en un jour","un faux savant démasqué","un tour de magie expliqué"],"Einstein les a prévues en 1915. Il a fallu attendre 2015 pour avoir des instruments assez précis pour les détecter.",5],
 /* 6. Doute */
@@ -104,7 +104,7 @@ trous:[
 ["Dans un essai, on présente les ___ côtés de façon juste, puis on donne son avis.",'deux',['trois','mille'],9,"C'est la méthode proposée par la fiche à partir du tableau du débat."]],
 ordre:[
 ["Le déroulé de l'allégorie de la caverne",["Des hommes sont enchaînés au fond d'une caverne et ne voient que des ombres","Un prisonnier est libéré","Il sort, il est ébloui","Il découvre le vrai monde et le soleil","Il revient prévenir les autres","Les autres ne le croient pas et se moquent de lui"],1,"On suit le récit : prisonniers, libération, sortie, découverte du soleil, retour, moqueries."],
-["Comment la science avance (document 5)",["Une théorie est proposée par un scientifique","Elle est vérifiée : expériences, observations","Si ça marche, elle est discutée avec d'autres scientifiques"],6,"Proposer, vérifier, discuter. Et on peut toujours la remettre en question pour avancer : une théorie doit rester critiquable."],
+["Comment la science avance",["Une théorie est proposée par un scientifique","Elle est vérifiée : expériences, observations","Si ça marche, elle est discutée avec d'autres scientifiques"],6,"Proposer, vérifier, discuter. Et on peut toujours la remettre en question pour avancer : une théorie doit rester critiquable."],
 ["Comment naît une rumeur",["Un doute chez quelques personnes","On en parle : bouche à oreille","L'effet de groupe : la rumeur fédère","L'imaginaire collectif : tout le monde y croit"],8,"C'est le schéma de la fiche : plus elle circule, plus elle grossit."]],
 cards:[
 /* 1 */
@@ -125,12 +125,12 @@ cards:[
 ["Qui est Arrias ?","Un pédant : il donne l'impression de tout savoir, mais c'est faux. Il énonce les faits avec aplomb, même quand il ne sait pas.",4],
 ["Comment Arrias se ridiculise-t-il ?","Devant Sethon, qui connaît vraiment le sujet : il lui raconte des choses que Sethon a vécues lui-même.",4],
 /* 5 */
-["Comment se rapprocher de la vérité (document 2) ?","Par l'expérimentation. Mais certaines théories ne peuvent pas encore être démontrées, car les outils scientifiques ne le permettent pas.",5],
+["Comment se rapprocher de la vérité ?","Par l'expérimentation. Mais certaines théories ne peuvent pas encore être démontrées, car les outils scientifiques ne le permettent pas.",5],
 ["L'exemple des ondes gravitationnelles ?","Einstein les a prévues en 1915 ; il a fallu attendre 2015 pour avoir des instruments assez précis pour les détecter.",5],
 /* 6 */
 ["« Cogito ergo sum » : qui, et que veut-il dire ?","Descartes : « Je pense donc je suis ». On peut douter de tout, sauf du fait qu'on pense. Le doute est possible.",6],
-["Résumé du cours : comment obtenir le savoir ?","Par l'expérimentation, même si toutes les expériences ne peuvent pas être réalisées. Il faut mettre des critères définis. Les attitudes varient selon les croyances de chacun : les sceptiques (document 4) contestent le savoir scientifique, alors que le doute reste possible (Descartes).",6],
-["Comment la science avance (document 5) ?","Une théorie est proposée, puis vérifiée (expériences, observations). Si ça marche, elle est discutée avec d'autres scientifiques ; sinon on la rejette. On peut toujours la remettre en question.",6],
+["Résumé du cours : comment obtenir le savoir ?","Par l'expérimentation, même si toutes les expériences ne peuvent pas être réalisées. Il faut mettre des critères définis. Les attitudes varient selon les croyances de chacun : les sceptiques contestent le savoir scientifique, alors que le doute reste possible (Descartes).",6],
+["Comment la science avance ?","Une théorie est proposée, puis vérifiée (expériences, observations). Si ça marche, elle est discutée avec d'autres scientifiques ; sinon on la rejette. On peut toujours la remettre en question.",6,"science"],
 /* 7 */
 ["Débat vaccin : les arguments POUR, tels que la fiche les note ?","Réduire les formes graves · limiter les décès · limiter la circulation du virus · limiter les tensions dans les hôpitaux · protéger les personnes vulnérables · la confiance (parfois « aveugle ») envers les scientifiques.",7],
 ["Débat vaccin : les arguments CONTRE, tels que la fiche les note ?","La crainte des effets secondaires · la désinformation (quels sont les composants ?) · le vaccin est arrivé trop vite · scepticisme : le recul n'était pas suffisant · conserver son libre arbitre.",7],

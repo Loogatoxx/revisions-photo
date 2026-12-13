@@ -14,7 +14,7 @@ let cur=null,tick=null;
 let save={};try{save=JSON.parse(localStorage.getItem("revphoto")||"{}")}catch(e){save={}}
 const store=()=>{try{localStorage.setItem("revphoto",JSON.stringify(save))}catch(e){}};
 save.m=save.m||{};save.d=save.d||{};save.hist=save.hist||{};
-save.faits=save.faits||[];save.streak=save.streak||{n:0,best:0,last:null,gels:0,gelDays:[]};
+save.faits=save.faits||[];save.pieces=save.pieces||0;save.achats=save.achats||{};save.style=save.style||{motif:"pastilles",bandeau:"cyan"};save.streak=save.streak||{n:0,best:0,last:null,gels:0,gelDays:[]};
 /* demande à iOS de ne pas effacer ces données (sans garantie, mais ça ne coûte rien) */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -25,10 +25,24 @@ const numDay=n=>new Date(n*864e5).toISOString().slice(0,10);
 const today=()=>dayNum(dayStr());
 
 /* ---------- Schémas et renvois à la fiche ---------- */
-const schema=(k,c=cur)=>k?(c&&c.schemas&&c.schemas[k])||IL[k]||null:null;
+/* Les illustrations générées (Gemini) remplacent le dessin en code quand elles existent.
+   ILLUS (liste des noms) est écrite dans la page par outils/fabrique_site.py. */
+const illusImg=k=>()=>(typeof ANIMS!=="undefined"&&ANIMS.includes(k))
+ ?`<div class="anim" data-anim="${k}"><img class="illus" src="img/s-${k}.webp" alt="" loading="lazy"><button class="voir-anim" type="button"><img src="img/i-play.webp" alt="">Animation</button></div>`
+ :`<img class="illus" src="img/s-${k}.webp" alt="" loading="lazy">`;
+/* Bouton « Animation » : remplace l'illustration par la petite vidéo Blender (anim/<clé>.mp4), chargée seulement à ce moment-là.
+ Écouté en premier (capture) pour qu'un toucher sur le bouton ne retourne pas la carte mémoire qui le contient. */
+document.addEventListener("click",e=>{const b=e.target.closest(".voir-anim");if(!b)return;e.stopPropagation();e.preventDefault();
+ const box=b.closest(".anim"),k=box.dataset.anim,img=box.querySelector("img.illus");
+ const v=document.createElement("video");v.className="illus";v.src=`anim/${k}.mp4`;v.poster=`anim/${k}.webp`;
+ v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");
+ v.onerror=()=>{v.replaceWith(img);box.appendChild(b);if(typeof toast==="function")toast("Animation indisponible sans internet")};
+ img.replaceWith(v);b.remove();const p=v.play();if(p&&p.catch)p.catch(()=>{});
+ v.onclick=ev=>{ev.stopPropagation();v.paused?v.play():v.pause()}},true);
+const schema=(k,c=cur)=>!k?null:(typeof ILLUS!=="undefined"&&ILLUS.includes(k))?illusImg(k):(c&&c.schemas&&c.schemas[k])||IL[k]||null;
 const ill=k=>{const f=schema(k);return f?`<div class="ill">${f()}</div>`:""};
 const why=k=>{const f=schema(k);return f?`<div class="why"><small>Regarde pourquoi :</small>${f()}</div>`:""};
-const ref=(p,c=cur)=>!c?"":`<span class="ref">📄 Fiche ${esc(c.mat)} · ${p==="voc"?"le vocabulaire (fin de la fiche)":p===0?"début de la fiche (« Sur l'objectif, on lit… »)":"partie "+p+" : "+esc(c.parts[p-1]||"")}</span>`;
+const ref=(p,c=cur)=>!c?"":`<span class="ref"><img class='ico i' src='img/i-fiche.webp' alt=''> Fiche ${esc(c.mat)} · ${p==="voc"?"le vocabulaire (fin de la fiche)":p===0?"début de la fiche (« Sur l'objectif, on lit… »)":"partie "+p+" : "+esc(c.parts[p-1]||"")}</span>`;
 const showAfter=()=>{const a=$("#after");if(a)a.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})};
 
 /* ---------- Maîtrise : chaque question a un niveau de 0 à 3 ----------
@@ -65,6 +79,10 @@ function majFlamme(){
  store();
 }
 let onGoal=null;/* rempli par l'app : la fête quand l'objectif est atteint */
+/* ---------- Les pièces ----------
+ 1 pièce par bonne réponse, 10 quand la flamme du jour s'allume. Elles se dépensent dans la boutique. */
+let onPieces=null;/* rempli par l'app : le petit « +1 » qui s'envole vers le compteur */
+function gagne(n){save.pieces=(save.pieces||0)+n;store();if(onPieces)onPieces(n)}
 function compte(ok,k,muet){
  note(k,ok);
  const d=dayStr(),avant=save.hist[d]||0;save.hist[d]=avant+1;
@@ -79,6 +97,8 @@ function compte(ok,k,muet){
  /* on ne garde que 90 jours d'historique */
  const ks=Object.keys(save.hist);if(ks.length>90)ks.sort().slice(0,ks.length-90).forEach(x=>delete save.hist[x]);
  store();
+ if(ok)gagne(1);
+ if(fete)gagne(10);
  if(!muet)retour(ok?"ok":"ko");
  if(fete&&onGoal)setTimeout(()=>onGoal(fete),ok?350:600);
 }

@@ -409,6 +409,132 @@ body{background:var(--fond)}
 .mat{box-shadow:0 4px 0 var(--trait)}
 .mat:active{box-shadow:0 1px 0 var(--trait)}
 .chap .th,.chap .th.ic{box-shadow:none}
+/* === Harmonisation finale ===
+   Une seule façon d'encadrer : contour foncé de 2,5 px tout autour, jamais de barre sur un côté.
+   La couleur (chapitre, bonne ou mauvaise réponse) passe dans le fond, pas dans une bordure. */
+.retiens>div{border:2.5px solid var(--trait);background:color-mix(in srgb,var(--col) 12%,var(--papier))}
+.expl,.expl.bon,.expl.rate{border:2.5px solid var(--trait);border-radius:16px}
+.expl.bon{background:color-mix(in srgb,var(--ok) 16%,var(--papier))}
+.expl.rate{background:color-mix(in srgb,var(--ko) 13%,var(--papier))}
+.brou{border:2.5px solid var(--trait)}
+/* Une seule ombre : la bande foncée de 4 px sous l'objet, quel que soit son état */
+.opt.ok,.opt.ko,.opt.sel,.tile.sel{box-shadow:0 4px 0 var(--trait)}
+.node .dot,.node.bronze .dot,.node.argent .dot,.node.or .dot,.node.next .dot,.node.fin .dot{border-color:var(--trait);box-shadow:0 4px 0 var(--trait)}
+#toast{border-width:2.5px;box-shadow:0 4px 0 var(--trait)}
+/* Étoiles du quiz : icônes, grisées quand elles ne sont pas gagnées */
+.etoiles{display:inline-flex;gap:1px;vertical-align:-3px}
+.ico.i.off{filter:grayscale(1);opacity:.35}
+.cta .go .ico.i{width:1.2em;height:1.2em}
+/* Derniers encadrés sans contour : cartes mémoire, bouton Écouter, mémo, illustrations */
+.flip .f,.flip .b{border:2.5px solid var(--trait);box-shadow:0 4px 0 var(--trait)}
+.say.big{border:2.5px solid var(--trait)}
+.mrow,.ill{border:2.5px solid var(--trait)}
+/* Vignette d'un cours (page du cours) : l'icône du chapitre sur un fond teinté */
+.hero2 .th.ic{background:color-mix(in srgb,var(--col) 14%,#fff)}
+.hero2 .th.ic img{padding:10px}
+.chap.exam .th{border-color:var(--trait);background:color-mix(in srgb,var(--m) 10%,#fff)}
+.chap.exam .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px}
+/* Illustrations générées : image pleine largeur, nette, coins arrondis */
+.illus{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
+.ill .illus,.why .illus{margin:0}
+
+/* =====================================================================
+   DÉTAILS DE DESIGN — même DA, mais moins plate
+   Les motifs sont de petits dessins géométriques répétés, d'un ton à peine plus foncé
+   (en clair) ou plus clair (en sombre) que le fond : on les sent plus qu'on ne les voit.
+   ===================================================================== */
+:root{--motif:color-mix(in srgb,var(--trait) 7%,transparent);--motif2:color-mix(in srgb,var(--trait) 4%,transparent)}
+@media (prefers-color-scheme:dark){:root{--motif:rgba(255,255,255,.055);--motif2:rgba(255,255,255,.03)}}
+body{background-color:var(--fond);background-attachment:fixed}
+:root[data-motif="pastilles"] body{background-image:radial-gradient(circle,var(--motif) 1.7px,transparent 2.3px);background-size:20px 20px}
+:root[data-motif="carreaux"] body{background-image:linear-gradient(var(--motif) 1px,transparent 1px),linear-gradient(90deg,var(--motif) 1px,transparent 1px);background-size:22px 22px}
+:root[data-motif="trame"] body{background-image:radial-gradient(circle,color-mix(in srgb,#00a6d6 16%,transparent) 2px,transparent 2.6px),radial-gradient(circle,color-mix(in srgb,#e6007e 13%,transparent) 2px,transparent 2.6px),radial-gradient(circle,color-mix(in srgb,#ffd400 30%,transparent) 2px,transparent 2.6px);background-size:26px 26px;background-position:0 0,9px 9px,18px 18px}
+:root[data-motif="rayures"] body{background-image:repeating-linear-gradient(-45deg,var(--motif2) 0 12px,transparent 12px 26px)}
+:root[data-motif="pellicule"] body{background-image:repeating-linear-gradient(transparent 0 7px,var(--fond) 7px 58px),repeating-linear-gradient(90deg,var(--motif) 0 10px,transparent 10px 22px)}
+:root[data-motif="etoiles"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M11 4l1.9 4.6 4.9.4-3.7 3.2 1.2 4.8L11 14.4 6.7 17l1.2-4.8L4.2 9l4.9-.4z' fill='%23141821' fill-opacity='.07'/%3E%3Ccircle cx='33' cy='31' r='1.8' fill='%23141821' fill-opacity='.07'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root[data-motif="etoiles"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M11 4l1.9 4.6 4.9.4-3.7 3.2 1.2 4.8L11 14.4 6.7 17l1.2-4.8L4.2 9l4.9-.4z' fill='%23ffffff' fill-opacity='.06'/%3E%3Ccircle cx='33' cy='31' r='1.8' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E")}}
+
+/* Le bandeau : sa couleur (boutique) + deux reflets en biais, comme la lumière sur une vitre ou un autocollant brillant,
+   + une rangée de perforations de pellicule */
+:root{--band:#00a6d6;--band-txt:#fff}
+:root[data-bandeau="magenta"]{--band:#e6007e}
+:root[data-bandeau="jaune"]{--band:#ffd400;--band-txt:#141821}
+:root[data-bandeau="encre"]{--band:#1d2230}
+.top{position:sticky;background-color:var(--band);color:var(--band-txt);background-image:linear-gradient(112deg,transparent 0 52%,rgba(255,255,255,.16) 52% 61%,transparent 61% 64.5%,rgba(255,255,255,.11) 64.5% 67.5%,transparent 67.5%),linear-gradient(rgba(255,255,255,.10),rgba(255,255,255,0) 55%,rgba(0,0,0,.06));padding-bottom:18px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 9px,transparent 9px 19px);border-radius:2px;opacity:.75}
+:root[data-bandeau="jaune"] .top::after{background:repeating-linear-gradient(90deg,rgba(20,24,33,.22) 0 9px,transparent 9px 19px)}
+.top h1{color:var(--band-txt)}
+.top .chip{background:color-mix(in srgb,#fff 22%,var(--band));color:var(--band-txt);border:2.5px solid var(--trait)}
+
+/* Titres de section : un coup de surligneur jaune, comme sur une fiche */
+h3.mh{display:inline-block;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--y) 60%,transparent) 58% 92%,transparent 92%);padding:0 4px;margin-left:-4px}
+
+/* Boutons : un reflet en haut, comme un autocollant brillant (la seule ombre reste la bande dessous) */
+.go{background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 45%)}
+.go.alt{background-image:none}
+
+
+/* Barre du bas : l'onglet actif posé sur une pastille jaune */
+#tabs{grid-template-columns:repeat(4,1fr)}
+#tabs button.on::before{content:"";position:absolute;top:2px;left:50%;width:52px;height:34px;transform:translateX(-50%);background:color-mix(in srgb,var(--y) 55%,transparent);border-radius:12px;z-index:-1}
+#tabs button{isolation:isolate}
+
+/* Compteur de pièces et « +1 » qui s'envole */
+.chip.piece img{width:20px;height:20px}
+.chip.tinte{animation:tinte .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tinte{30%{transform:scale(1.18)}}
+.plus{position:fixed;z-index:30;transform:translateX(-50%);font:800 15px Nunito,sans-serif;color:var(--ink);background:var(--y);border:2px solid var(--trait);border-radius:99px;padding:1px 8px;display:flex;align-items:center;gap:3px;pointer-events:none;animation:plus 1.1s ease-out forwards}
+.plus img{width:16px;height:16px}
+@keyframes plus{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-26px)}}
+
+/* La boutique */
+.ttl{font:800 30px "Baloo 2",Nunito,sans-serif;margin:14px 0 6px}
+.bourse{display:flex;gap:14px;align-items:center;background:color-mix(in srgb,var(--y) 22%,var(--papier));border:2.5px solid var(--trait);border-radius:22px;padding:14px;box-shadow:0 4px 0 var(--trait)}
+.bourse>img{width:84px;height:84px;object-fit:contain;flex:none}
+.bourse small{font-weight:800;color:var(--soft)}
+.bourse b{display:block;font:800 40px/1 "Baloo 2",Nunito,sans-serif}
+.bourse p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.articles{display:grid;gap:10px}
+.article{display:flex;align-items:center;gap:12px;background:var(--papier);border:2.5px solid var(--trait);border-radius:18px;padding:10px 12px;margin-top:8px}
+.articles .article{margin-top:0}
+.article.choisi{background:color-mix(in srgb,var(--ok) 12%,var(--papier))}
+.article .at{flex:1;min-width:0}
+.article .at b{display:block;font-size:16px}
+.article .at small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.apercu{flex:none;width:58px;height:58px;border-radius:14px;border:2.5px solid var(--trait);background-color:var(--fond);display:grid;place-items:center}
+.apercu.gelb{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.apercu img{width:42px;height:42px;object-fit:contain}
+.apercu.motif[data-motif="pastilles"]{background-image:radial-gradient(circle,rgba(20,24,33,.22) 1.7px,transparent 2.3px);background-size:10px 10px}
+.apercu.motif[data-motif="carreaux"]{background-image:linear-gradient(rgba(20,24,33,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(20,24,33,.18) 1px,transparent 1px);background-size:11px 11px}
+.apercu.motif[data-motif="trame"]{background-image:radial-gradient(circle,#00a6d6 2px,transparent 2.6px),radial-gradient(circle,#e6007e 2px,transparent 2.6px),radial-gradient(circle,#ffd400 2px,transparent 2.6px);background-size:14px 14px;background-position:0 0,5px 5px,10px 10px}
+.apercu.motif[data-motif="rayures"]{background-image:repeating-linear-gradient(-45deg,rgba(20,24,33,.16) 0 6px,transparent 6px 13px)}
+.apercu.motif[data-motif="pellicule"]{background-color:#2a2f3c;background-image:repeating-linear-gradient(transparent 0 6px,#2a2f3c 6px 40px),repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 12px);background-position:0 6px,0 0}
+.apercu.motif[data-motif="etoiles"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M7 2l1.3 3 3.2.3-2.4 2.1.8 3.1L7 8.9 4.1 10.5l.8-3.1L2.5 5.3l3.2-.3z' fill='%23e6007e' fill-opacity='.55'/%3E%3C/svg%3E")}
+.apercu.bandeau{background-image:linear-gradient(112deg,transparent 0 45%,rgba(255,255,255,.28) 45% 60%,transparent 60% 66%,rgba(255,255,255,.2) 66% 72%,transparent 72%)}
+.apercu.bandeau[data-bandeau="cyan"]{background-color:#00a6d6}
+.apercu.bandeau[data-bandeau="magenta"]{background-color:#e6007e}
+.apercu.bandeau[data-bandeau="jaune"]{background-color:#ffd400}
+.apercu.bandeau[data-bandeau="encre"]{background-color:#1d2230}
+.go.mini{min-height:0;width:auto;padding:8px 12px;font-size:15px;display:inline-flex;align-items:center;gap:4px;margin:0;flex:none}
+.go.mini:disabled{opacity:.45}
+.etat{flex:none;font-weight:800;font-size:13px;color:var(--soft);padding:6px 8px}
+.etat.on{color:var(--ok)}
+/* bandeau : le titre « Révisions photo » doit tenir en entier à côté des deux compteurs */
+.top .in{gap:8px}
+#chips{gap:5px}
+.top .chip{padding:0 8px;gap:4px}
+.top h1{white-space:nowrap;overflow:visible;text-overflow:clip;flex:none}
+/* aperçus des motifs en mode sombre : traits clairs, sinon ils disparaissent sur le fond foncé */
+@media (prefers-color-scheme:dark){
+.apercu.motif[data-motif="pastilles"]{background-image:radial-gradient(circle,rgba(255,255,255,.3) 1.7px,transparent 2.3px)}
+.apercu.motif[data-motif="carreaux"]{background-image:linear-gradient(rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px)}
+.apercu.motif[data-motif="rayures"]{background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.2) 0 6px,transparent 6px 13px)}}
+/* Animation Blender : bouton jaune dans le coin de l'illustration, puis la vidéo à la même place */
+.anim{position:relative}
+.voir-anim{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:5px;padding:5px 12px 5px 7px;border:2.5px solid var(--trait);border-radius:99px;background:var(--y);color:#141821;font:800 14px Nunito,sans-serif;box-shadow:0 3px 0 var(--trait);cursor:pointer}
+.voir-anim img{width:20px;height:20px}
+.voir-anim:active{transform:translateY(2px);box-shadow:0 1px 0 var(--trait)}
+video.illus{display:block;width:100%;height:auto;border-radius:12px;background:#fff}
 
 </style>
 </head>
@@ -419,34 +545,38 @@ body{background:var(--fond)}
 <section id="home" class="hide"></section>
 <section id="matiere" class="hide"></section>
 <section id="revoir" class="hide"></section>
+<section id="boutique" class="hide"></section>
 <section id="progres" class="hide"></section>
 <section id="cours" class="hide"></section>
 <section id="play" class="hide">
- <div class="bar"><button class="back" id="quit" data-go="cours">‹ Quitter</button><h2 id="playTitle"></h2></div>
+ <div class="bar"><button class="back" id="quit" data-go="cours">Quitter</button><h2 id="playTitle"></h2></div>
  <div id="stage"></div>
 </section>
 </main>
 <nav id="tabs" class="hide" aria-label="Menu">
  <button data-tab="home"><img src="img/i-accueil.webp" alt="" onerror="this.style.visibility='hidden'">Accueil</button>
  <button data-tab="revoir"><img src="img/i-revoir.webp" alt="" onerror="this.style.visibility='hidden'">À revoir<i id="badge" class="hide"></i></button>
+ <button data-tab="boutique"><img src="img/i-boutique.webp" alt="" onerror="this.style.visibility='hidden'">Boutique</button>
  <button data-tab="progres"><img src="img/i-progres.webp" alt="" onerror="this.style.visibility='hidden'">Progrès</button>
 </nav>
 <div id="toast" class="hide" role="status"></div>
 <div id="fete" class="hide" role="dialog" aria-live="polite"></div>
-<script src="js/base.js?v=da3090d13c"></script>
-<script src="js/schemas.js?v=da3090d13c"></script>
-<script src="cours/c1.js?v=da3090d13c"></script>
-<script src="cours/c3.js?v=da3090d13c"></script>
-<script src="cours/p2.js?v=da3090d13c"></script>
-<script src="cours/p3.js?v=da3090d13c"></script>
-<script src="cours/timg.js?v=da3090d13c"></script>
-<script src="cours/tfor.js?v=da3090d13c"></script>
-<script src="cours/tsto.js?v=da3090d13c"></script>
-<script src="cours/tsav.js?v=da3090d13c"></script>
-<script src="cours/cht.js?v=da3090d13c"></script>
-<script src="cours/cgv.js?v=da3090d13c"></script>
-<script src="cours/ang.js?v=da3090d13c"></script>
-<script src="js/calculs.js?v=da3090d13c"></script>
-<script src="js/app.js?v=da3090d13c"></script>
+<script>const ILLUS=["angle", "chaine", "chroma", "cht_bascule", "cht_chambre", "cht_decentre", "cht_facade", "couches", "diag", "diaph", "dist", "filmc", "filtres", "focale", "gauss", "latente", "macro", "masque", "negatif", "negc", "pdc", "ph", "pix", "pixel", "raid0", "raid1", "raid5", "rle", "science", "sens1", "sens2", "serveur", "spher", "trame"],VOIX={"acquaintances":"acquaintances","to add":"to-add","to advise / advice":"to-advise-advice","again":"again","against":"against","almost / nearly":"almost-nearly","to apologize":"to-apologize","an apprentice":"an-apprentice","an apprenticeship":"an-apprenticeship","around":"around","at ankle level":"at-ankle-level","average / regular":"average-regular","to awake / awoke / awoken":"to-awake-awoke-awoken","away":"away","background":"background","bangs":"bangs","to be broke":"to-be-broke","a bear":"a-bear","to bear":"to-bear","to become / became / become":"to-become-became-become","a beer":"a-beer","a billion":"a-billion","a boss":"a-boss","both (the two)":"both-the-two","to comfort":"to-comfort","a company":"a-company","to complain (about)":"to-complain-about","connections":"connections","crop":"crop","currently":"currently","customer":"customer","deadly / lethal":"deadly-lethal","to deal with / to tackle":"to-deal-with-to-tackle","delicious / tasty / savoury":"delicious-tasty-savoury","to denounce":"to-denounce","to disagree (with)":"to-disagree-with","dominant":"dominant","dot / point":"dot-point","drawbacks":"drawbacks","dust":"dust","to earn money":"to-earn-money","editing":"editing","elbow":"elbow","to enlarge":"to-enlarge","exhausted":"exhausted","to exhibit":"to-exhibit","exhibition":"exhibition","exploited":"exploited","extravert / outgoing":"extravert-outgoing","to fancy / to enjoy / to love":"to-fancy-to-enjoy-to-love","to feel / felt / felt":"to-feel-felt-felt","figures":"figures","fitting room":"fitting-room","flawless skin":"flawless-skin","for":"for","forbidden":"forbidden","foreground":"foreground","former":"former","the frame":"the-frame","full-black outfit":"full-black-outfit","furthermore / moreover / additionally / in addition":"furthermore-moreover-additionally-in-addition","glamorous":"glamorous","graduates":"graduates","growing / increasing":"growing-increasing","gun / pistol":"gun-pistol","harmful":"harmful","hence / therefore / thus / so":"hence-therefore-thus-so","to hide / hiding":"to-hide-hiding","high heels":"high-heels","higher":"higher","to hold / held / held":"to-hold-held-held","however / nonetheless":"however-nonetheless","in order to":"in-order-to","to increase":"to-increase","an increase (of)":"an-increase-of","increasingly":"increasingly","indeed":"indeed","insomnia":"insomnia","an intern":"an-intern","an internship":"an-internship","introvert":"introvert","the issue":"the-issue","known / unknown":"known-unknown","to lack sleep":"to-lack-sleep","large (faux ami !)":"large-faux-ami","leather":"leather","the length":"the-length","to lie down":"to-lie-down","lips":"lips","the lower (working) class":"the-lower-working-class","make-up":"make-up","a manager":"a-manager","menacing":"menacing","the middle class":"the-middle-class","middle ground":"middle-ground","the neck":"the-neck","network":"network","newborn photography":"newborn-photography","to notice / to spot":"to-notice-to-spot","objectified":"objectified","on your belly":"on-your-belly","only":"only","outfit":"outfit","overbooked":"overbooked","overpaid / underpaid":"overpaid-underpaid","overstimulated":"overstimulated","overwhelmed":"overwhelmed","packshot":"packshot","paws":"paws","percentages":"percentages","photo printing":"photo-printing","to post / to put":"to-post-to-put","privileged":"privileged","reframing":"reframing","resilience":"resilience","to resize":"to-resize","to rest on your elbow":"to-rest-on-your-elbow","salary / wage":"salary-wage","selecting":"selecting","sexualised":"sexualised","to share / shared":"to-share-shared","shelter":"shelter","shiny":"shiny","to shout / to yell":"to-shout-to-yell","shy / timid":"shy-timid","since":"since","the social classes":"the-social-classes","something else":"something-else","sophisticated":"sophisticated","to state":"to-state","a statement":"a-statement","to stay at (place) / in (town)":"to-stay-at-place-in-town","stockings":"stockings","straighten your hair":"straighten-your-hair","such as":"such-as","a tail":"a-tail","to take / took / taken":"to-take-took-taken","a threat":"a-threat","to threaten":"to-threaten","tight dress":"tight-dress","tired":"tired","travel photography":"travel-photography","trying":"trying","unfair":"unfair","unpaid":"unpaid","unprecedented":"unprecedented","unrelated":"unrelated","the upper class":"the-upper-class","vegetables":"vegetables","to wake (up) / woke / woken":"to-wake-up-woke-woken","to warn":"to-warn","wealthy":"wealthy","weight":"weight","well":"well","whereas / while":"whereas-while","wide":"wide","to widen":"to-widen","the width":"the-width","with / without":"with-without","a workplace (WP)":"a-workplace-wp","yet (not yet)":"yet-not-yet"},ANIMS=["cht_bascule"];</script>
+<script src="js/base.js?v=9af79b1bb4"></script>
+<script src="js/schemas.js?v=9af79b1bb4"></script>
+<script src="cours/c1.js?v=9af79b1bb4"></script>
+<script src="cours/c3.js?v=9af79b1bb4"></script>
+<script src="cours/p2.js?v=9af79b1bb4"></script>
+<script src="cours/p3.js?v=9af79b1bb4"></script>
+<script src="cours/timg.js?v=9af79b1bb4"></script>
+<script src="cours/tfor.js?v=9af79b1bb4"></script>
+<script src="cours/tsto.js?v=9af79b1bb4"></script>
+<script src="cours/tsav.js?v=9af79b1bb4"></script>
+<script src="cours/cht.js?v=9af79b1bb4"></script>
+<script src="cours/cgv.js?v=9af79b1bb4"></script>
+<script src="cours/ang.js?v=9af79b1bb4"></script>
+<script src="js/calculs.js?v=9af79b1bb4"></script>
+<script src="js/app.js?v=9af79b1bb4"></script>
+<script src="js/boutique.js?v=9af79b1bb4"></script>
 </body>
 </html>

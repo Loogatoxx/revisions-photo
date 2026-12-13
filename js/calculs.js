@@ -28,7 +28,7 @@ const GEN=[
  q:`Angle de champ diagonal d'un ${f} mm en 24 × 36 (en degrés) ?`,ans:a,unit:"°",
  sol:`α = 2 × arctan(43,3 ÷ (2 × ${f})) = ${fr(a)}°`,part:2,ill:"angle",
  hint:"α = 2 × arctan(43,3 ÷ (2 × f')). Calcule d'abord 2 × f', puis 43,3 ÷ ce nombre, puis arctan, puis × 2.",
- help:"La calculatrice du jeu (🧮) a une touche arctan déjà réglée en degrés.",
+ help:"La calculatrice du jeu a une touche arctan déjà réglée en degrés.",
  f:"α = 2 × arctan(d ÷ 2f')",faux:["α = arctan(d ÷ f')","α = 2 × tan(d ÷ 2f')","α = d ÷ 2f'"],
  steps:[{t:`Calcule 2 × f' = 2 × ${f}`,ans:2*f,unit:"mm"},{t:`Calcule d ÷ ${2*f} = 43,3 ÷ ${2*f}`,ans:x,unit:""},{t:`Calcule arctan(${fr(x,3)}), en degrés`,ans:a/2,unit:"°"},{t:`Multiplie par 2 : ${fr(a/2)} × 2`,ans:a,unit:"°"}],
  traps:[{v:a36,why:"pris 36 mm au lieu de la diagonale 43,3 mm"},{v:2*Math.atan(x),why:"laissé la calculatrice en radians au lieu des degrés"},{v:a/2,why:"oublié de multiplier par 2"}],
@@ -95,7 +95,7 @@ const calcTip=(c,v)=>tipFor(c.ans,c.unit,v,c.mm);
 
 /* ============ La calculatrice du jeu ============
  Pour ne pas avoir à changer d'appli, ni se tromper entre degrés et radians : arctan donne des degrés. */
-const padHTML=()=>`<button type="button" class="go alt padb" id="padB">🧮 Calculatrice</button><div class="pad hide" id="pad"><div class="pscr"><small id="pacc">&nbsp;</small><b id="pdisp">0</b></div><div class="pkeys">${["C","x²","arctan","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",",","="].map(k=>`<button type="button" data-k="${k}"${["÷","×","−","+","="].includes(k)?' class="op"':""}>${k}</button>`).join("")}</div><button type="button" class="go" id="pUse">Mettre ce nombre dans ma réponse</button></div>`;
+const padHTML=()=>`<button type="button" class="go alt padb" id="padB"><img class='ico i' src='img/i-calculs.webp' alt=''> Calculatrice</button><div class="pad hide" id="pad"><div class="pscr"><small id="pacc">&nbsp;</small><b id="pdisp">0</b></div><div class="pkeys">${["C","x²","arctan","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",",","="].map(k=>`<button type="button" data-k="${k}"${["÷","×","−","+","="].includes(k)?' class="op"':""}>${k}</button>`).join("")}</div><button type="button" class="go" id="pUse">Mettre ce nombre dans ma réponse</button></div>`;
 const wirePad=()=>{const B=$("#padB");if(!B)return;const P=$("#pad");B.onclick=()=>P.classList.toggle("hide");
  let disp="0",acc=null,op=null,fresh=true;
  const val=()=>readNum(disp);
@@ -132,7 +132,7 @@ const FAM=["Sans calculer : comprendre","Calculer avec de l'aide","Calculer tout
 const rec=k=>save["cx_"+k]??(k==="libre"?save.calc:undefined);
 function calcHub(){
  clearInterval(tick);$("#playTitle").textContent="Coin calculs";$("#quit").dataset.go="chap";
- $("#stage").innerHTML=`<p class="tip" style="margin-top:0;text-align:left">10 façons de t'entraîner, de la plus facile à la plus dure. Commence par le haut ! Il y a une calculatrice 🧮 dans les jeux.</p>${FAM.map((fam,fi)=>`<h3 class="mh">${fam}</h3><div class="choice">${CX.filter(x=>x[5]===fi).map(([k,n,d,l,t])=>`<button class="go alt" data-cx="${k}"><b>${n}</b><span class="lvl">${l}</span><small>${d}${rec(k)!=null?" · record : "+rec(k)+"/"+t:""}</small></button>`).join("")}</div>`).join("")}<h3 class="mh">Pour réviser</h3><div class="choice"><button class="go alt" data-cx="memo"><b>📋 Mémo des formules</b><small>Toutes les formules, avec l'exemple de ta fiche.</small></button></div>`;
+ $("#stage").innerHTML=`<p class="tip" style="margin-top:0;text-align:left">10 façons de t'entraîner, de la plus facile à la plus dure. Commence par le haut ! Il y a une calculatrice dans les jeux.</p>${FAM.map((fam,fi)=>`<h3 class="mh">${fam}</h3><div class="choice">${CX.filter(x=>x[5]===fi).map(([k,n,d,l,t])=>`<button class="go alt" data-cx="${k}"><b>${n}</b><span class="lvl">${l}</span><small>${d}${rec(k)!=null?" · record : "+rec(k)+"/"+t:""}</small></button>`).join("")}</div>`).join("")}<h3 class="mh">Pour réviser</h3><div class="choice"><button class="go alt" data-cx="memo"><b><img class='ico i' src='img/i-fiche.webp' alt=''> Mémo des formules</b><small>Toutes les formules, avec l'exemple de ta fiche.</small></button></div>`;
  window.scrollTo(0,0);
 }
 function runCx(k){
@@ -142,7 +142,7 @@ function runCx(k){
    logique:()=>qcm("logique",logiqueItems()),unites:()=>qcm("unites",unitesItems()),envers:()=>serie("envers",ENV,5),libre:()=>serie("libre",GEN,6)})[k]();
  window.scrollTo(0,0);
 }
-const head=(n,t,s)=>`<div class="top3"><span>${n+1}/${t}</span><span>${s} ✓</span></div><div class="prog"><i style="width:${n/t*100}%"></i></div>`;
+const head=(n,t,s)=>`<div class="top3"><span>${n+1}/${t}</span><span>${s} <img class='ico i' src='img/i-coche.webp' alt=''></span></div><div class="prog"><i style="width:${n/t*100}%"></i></div>`;
 const BRAVO=["Bien joué !","Exact !","Bravo !","Oui, c'est ça !"];
 /* écran de fin commun : score, record, ce qui est à revoir */
 const fin=(key,score,tot,miss=[])=>{const k="cx_"+key,nv=score>(save[k]||0);if(nv){save[k]=score;store()}
@@ -225,7 +225,7 @@ function pas(){
   if(n>=pool.length)return fin("pas",score,pool.length);
   const c=pool[n]();let s=-1,tries=0,helped=false;const done=[],tot=c.steps.length+1;
   const draw=()=>{
-   const top=head(n,pool.length,score)+`<p class="q">${esc(c.q)}</p>`+(done.length?`<div class="brou"><small>Ton brouillon</small>${done.map(d=>`<div>✓ ${esc(d)}</div>`).join("")}</div>`:"");
+   const top=head(n,pool.length,score)+`<p class="q">${esc(c.q)}</p>`+(done.length?`<div class="brou"><small>Ton brouillon</small>${done.map(d=>`<div><img class='ico i' src='img/i-coche.webp' alt=''> ${esc(d)}</div>`).join("")}</div>`:"");
    if(s===-1){const opts=shuf([{t:c.f,ok:true},...shuf(c.faux).slice(0,2).map(t=>({t}))]);
     $("#stage").innerHTML=top+`<p class="stepq">Étape 1/${tot} : quelle formule ?</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join("")}</div><div id="after"></div>`;
     document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if($("#after").innerHTML)return;const o=opts[b.dataset.i];
@@ -246,7 +246,7 @@ function pas(){
      $("#next").onclick=()=>{done.push(line);s++;tries=0;draw()};showAfter()};
     return}
    if(!helped)score++;
-   $("#stage").innerHTML=head(n,pool.length,score)+`<p class="q">${esc(c.q)}</p><div class="brou"><small>Ton brouillon</small>${done.map(d=>`<div>✓ ${esc(d)}</div>`).join("")}</div><div class="expl"><b>${helped?"Calcul terminé !":"Bravo, sans aucune aide !"}</b><br>${esc(c.sol)}${ref(c.part)}</div><button class="go" id="next">${n+1<pool.length?"Calcul suivant":"Voir mon score"}</button>`;
+   $("#stage").innerHTML=head(n,pool.length,score)+`<p class="q">${esc(c.q)}</p><div class="brou"><small>Ton brouillon</small>${done.map(d=>`<div><img class='ico i' src='img/i-coche.webp' alt=''> ${esc(d)}</div>`).join("")}</div><div class="expl"><b>${helped?"Calcul terminé !":"Bravo, sans aucune aide !"}</b><br>${esc(c.sol)}${ref(c.part)}</div><button class="go" id="next">${n+1<pool.length?"Calcul suivant":"Voir mon score"}</button>`;
    $("#next").onclick=()=>{n++;prob();window.scrollTo(0,0)};
   };
   draw();
@@ -271,7 +271,7 @@ function serie(key,gens,tot){
  const draw=()=>{
   if(n>=tot)return fin(key,score,tot,miss);
   const c=order[n%order.length]();
-  $("#stage").innerHTML=`${head(n,tot,score)}${ill(c.ill)}<p class="q">${esc(c.q)}</p><form class="calc" id="cf">${calcRow(c.unit)}<div class="two"><button type="button" class="go alt" id="hintC">💡 Indice</button><button class="go" type="submit">Vérifier</button></div></form>${padHTML()}<div class="expl hide" id="hintBox"><b>La formule :</b> ${esc(c.hint)}${c.help?`<br><br>${esc(c.help)}`:""}${ref(c.part)}</div><div id="after"></div>`;
+  $("#stage").innerHTML=`${head(n,tot,score)}${ill(c.ill)}<p class="q">${esc(c.q)}</p><form class="calc" id="cf">${calcRow(c.unit)}<div class="two"><button type="button" class="go alt" id="hintC"><img class='ico i' src='img/i-indice.webp' alt=''> Indice</button><button class="go" type="submit">Vérifier</button></div></form>${padHTML()}<div class="expl hide" id="hintBox"><b>La formule :</b> ${esc(c.hint)}${c.help?`<br><br>${esc(c.help)}`:""}${ref(c.part)}</div><div id="after"></div>`;
   wirePm($("#cf"));wirePad();
   $("#hintC").onclick=()=>$("#hintBox").classList.toggle("hide");
   $("#cf").onsubmit=e=>{e.preventDefault();if($("#next"))return;

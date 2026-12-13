@@ -5,7 +5,6 @@ const GROUPES=[["sciences","Sciences","Physique et chimie"],["techno","Technolog
 const byId=id=>COURS.find(c=>c.id===id);
 /* icône dessinée d'un chapitre (les matières à un seul cours reprennent l'icône de leur matière) */
 const iconeCours=c=>`<img src="img/i-${{cgv:"m-cg",ang:"m-anglais"}[c.id]||"c-"+c.id}.webp" alt="">`;
-const cover=c=>`<img src="img/couv-${c.img}.webp" alt="" onerror="this.remove()">`;
 const VOC=20;/* les mots d'anglais sont rangés par paquets de 20 */
 
 /* ---------- Toutes les questions d'un cours, avec une clé pour suivre leur maîtrise ---------- */
@@ -61,13 +60,13 @@ setInterval(()=>{const e=$("#cd");if(e)e.innerHTML=texteMinuit();
  if(dayStr()!==jourAffiche){jourAffiche=dayStr();if(vue==="home")home();else majTop()}},20000);
 
 /* ---------- Écrans et navigation ---------- */
-const VUES=["bienvenue","home","matiere","revoir","progres","cours","play"];
+const VUES=["bienvenue","home","matiere","revoir","boutique","progres","cours","play"];
 let vue="home";
 function show(id){
  clearInterval(tick);
  for(const s of VUES)$("#"+s).classList.toggle("hide",s!==id);
  document.body.dataset.vue=id;
- $("#tabs").classList.toggle("hide",!["home","matiere","revoir","progres"].includes(id));
+ $("#tabs").classList.toggle("hide",!["home","matiere","revoir","boutique","progres"].includes(id));
  $$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
  majTop();
  if(!calm){const el=$("#"+id);el.classList.remove("entre");void el.offsetWidth;el.classList.add("entre")}
@@ -76,7 +75,7 @@ function show(id){
 }
 function majTop(){
  const s=save.streak,on=flammeOn();
- $("#chips").innerHTML=`<button class="chip${on?" on":""}" data-tab="progres" aria-label="${s.n} jours d'affilée">${flammeSVG(20,on)}<b>${s.n}</b></button><button class="chip gel" data-tab="progres" aria-label="${s.gels} gels"><img class='ico i' src='img/i-gel.webp' alt=''><b>${s.gels}</b></button>`;
+ $("#chips").innerHTML=`<button class="chip${on?" on":""}" data-tab="progres" aria-label="${s.n} jours d'affilée">${flammeSVG(20,on)}<b>${s.n}</b></button><button class="chip piece" id="chipP" data-tab="boutique" aria-label="${save.pieces} pièces"><img class='ico i' src='img/i-piece.webp' alt=''><b>${save.pieces}</b></button>`;
  const d=dues().length;$("#badge").textContent=d>99?"99+":d;$("#badge").classList.toggle("hide",!d);
 }
 function playShell(titre,retourVers){
@@ -98,7 +97,7 @@ function bienvenue(){
 function dues(){return COURS.flatMap(c=>itemsOf(c).filter(x=>aRevoir(x.k)))}
 function carteCours(c){
  const m=coursM(c),md=medal(m);
- return`<button class="chap" data-c="${c.id}" style="--col:${c.col}"><span class="th">${cover(c)}</span><span class="ci"><small>${esc(c.mat)}</small><b>${esc(c.nom)}</b><span class="mbar"><i style="width:${m*100}%"></i></span><span class="mt">${pc(m)} maîtrisé${md?` · <span class="med ${md}">${MEDLAB[md]}</span>`:""}</span></span></button>`;
+ return`<button class="chap" data-c="${c.id}" style="--col:${c.col}"><span class="th ic">${iconeCours(c)}</span><span class="ci"><small>${esc(c.mat)}</small><b>${esc(c.nom)}</b><span class="mbar"><i style="width:${m*100}%"></i></span><span class="mt">${pc(m)} maîtrisé${md?` · <span class="med ${md}">${MEDLAB[md]}</span>`:""}</span></span></button>`;
 }
 function home(){
  if(!save.goal)return bienvenue();
@@ -106,7 +105,7 @@ function home(){
  const g=save.goal,n=jour(),on=flammeOn(),{c,e}=suite(),due=dues().length;
  $("#home").innerHTML=`${ios&&!installee()&&!save.noInstall?`<div class="install"><b><img class='ico i' src='img/i-installer.webp' alt=''> Installe l'app sur ton iPhone</b><p>${AIDE_INSTALL}</p><button class="go alt" data-noinstall>Plus tard</button></div>`:""}
  <div class="today">${anneau(Math.min(1,n/g),on)}<div><small>Objectif du jour</small><b>${on?"Flamme allumée !":Math.min(n,g)+" / "+g+" questions"}</b><span>${on?"Bravo ! Reviens demain pour la garder.":`Encore ${pl(g-n,"question")} pour allumer ta flamme.`}</span><span class="cd" id="cd">${texteMinuit()}</span></div></div>
- <div class="two cta"><button class="go" data-lecon="${c.id}|${e.p}">▶ Continuer<small>${esc(c.mat)} · ${esc(e.lab)}</small></button><button class="go alt" data-tab="revoir"><img class='ico i' src='img/i-revoir.webp' alt=''> À revoir<small>${due?pl(due,"question"):"rien pour l'instant"}</small></button></div>
+ <div class="two cta"><button class="go" data-lecon="${c.id}|${e.p}"><img class='ico i' src='img/i-play.webp' alt=''> Continuer<small>${esc(c.mat)} · ${esc(e.lab)}</small></button><button class="go alt" data-tab="revoir"><img class='ico i' src='img/i-revoir.webp' alt=''> À revoir<small>${due?pl(due,"question"):"rien pour l'instant"}</small></button></div>
  <h3 class="gh">Tes matières</h3><div class="mats">${GROUPES.filter(([gr])=>coursDe(gr).length).map(tuile).join("")}${tuileExam()}</div>`;
  show("home");
  if(gelNeuf)toast("<img class='ico i' src='img/i-gel.webp' alt=''> Nouveau gel de la semaine ! Il protégera ta série si tu rates un jour.");
@@ -126,8 +125,8 @@ const tuileExam=()=>`<button class="mat" data-mat="exam" style="--col:var(--m)">
 function matiere(gr){
  cur=null;
  if(gr==="exam"){
-  const E=[["all","Tout mélangé","Les 11 cours"],...GROUPES.filter(([g])=>coursDe(g).length).map(([g,nom])=>[g,nom,pl(coursDe(g).length,"cours")])];
-  $("#matiere").innerHTML=`<div class="bar"><button class="back" data-go="home">‹ Accueil</button><h2>Examens blancs</h2></div><p class="tip l">20 questions, sans correction avant la fin, puis ta note sur 20 et la correction de chaque erreur. Il y a aussi un examen dans chaque cours.</p><div class="chaps">${E.map(([k,nom,sous])=>`<button class="chap exam" data-exam="${k}"><span class="th">${k==="all"?`<img src="img/couv-examen.webp" alt="" onerror="this.remove()">`:"<img class='ico i' src='img/i-examen.webp' alt=''>"}</span><span class="ci"><small>${sous}</small><b>${nom}</b><span class="best">${bestEx(k)}</span></span></button>`).join("")}</div>`;
+  const E=[["all","Tout mélangé","Les 11 cours"],...GROUPES.filter(([g])=>coursDe(g).length).map(([g,nom])=>[g,nom,coursDe(g).length+" cours"])];
+  $("#matiere").innerHTML=`<div class="bar"><button class="back" data-go="home">‹ Accueil</button><h2>Examens blancs</h2></div><p class="tip l">20 questions, sans correction avant la fin, puis ta note sur 20 et la correction de chaque erreur. Il y a aussi un examen dans chaque cours.</p><div class="chaps">${E.map(([k,nom,sous])=>`<button class="chap exam" data-exam="${k}"><span class="th"><img src="img/i-m-${k==="all"?"exam":k==="cg"?"cg":k}.webp" alt=""></span><span class="ci"><small>${sous}</small><b>${nom}</b><span class="best">${bestEx(k)}</span></span></button>`).join("")}</div>`;
   return show("matiere");
  }
  const G=GROUPES.find(g=>g[0]===gr),L=coursDe(gr),m=mGroupe(L);
@@ -145,7 +144,7 @@ function methodes(c){
  if(c.calc===true)M.push(["coin","Coin calculs","10 jeux pour s'entraîner aux calculs, du plus facile au plus dur",1]);
  else if(gensOf(c).length)M.push(["calcl","Calculs","Des calculs tout neufs à chaque fois, avec indice et calculatrice",1]);
  if(c.vocab)M.push(["vcarte","Cartes de vocabulaire",`Les ${c.vocab.length} mots, avec la prononciation`,1]);
- M.push(["quiz","Quiz à étoiles","10 questions"+(save[c.id]?" · "+"★".repeat(save[c.id])+"☆".repeat(3-save[c.id]):"")],["vf","Vrai ou faux","90 s ou sans chrono"],["match","Associer","relie les mots"],["cards","Cartes mémoire",pl(c.cards.length,"carte")]);
+ M.push(["quiz","Quiz à étoiles","10 questions"+(save[c.id]?" · "+"<span class='etoiles'>"+"<img class='ico i' src='img/i-etoile.webp' alt=''>".repeat(save[c.id])+"<img class='ico i off' src='img/i-etoile.webp' alt=''>".repeat(3-save[c.id])+"</span>":"")],["vf","Vrai ou faux","90 s ou sans chrono"],["match","Associer","relie les mots"],["cards","Cartes mémoire",pl(c.cards.length,"carte")]);
  if((c.trous||[]).length)M.push(["trous","Texte à trous",pl(c.trous.length,"phrase")]);
  if((c.trie||[]).length)M.push(["trie","Trie","range dans la bonne case"]);
  if((c.ordre||[]).length)M.push(["ordre","Remets dans l'ordre",pl(c.ordre.length,"suite")]);
@@ -157,13 +156,13 @@ function cours(id){
  const r=document.documentElement.style;r.setProperty("--col",cur.col);r.setProperty("--coltxt",cur.txt);
  const E=etapes(cur),sug=conseil(cur),m=coursM(cur),M=methodes(cur);
  const petits=M.filter(x=>!x[3]);if(petits.length%2)petits[petits.length-1][4]=1;
- $("#cours").innerHTML=`<div class="bar">${coursDe(cur.groupe).length>1?`<button class="back" data-mat="${cur.groupe}">‹ ${esc(GROUPES.find(g=>g[0]===cur.groupe)[1])}</button>`:`<button class="back" data-go="home">‹ Accueil</button>`}<h2>${esc(cur.nom)}</h2></div>
- <div class="hero2" style="--col:${cur.col}"><span class="th">${cover(cur)}</span><div><small>${esc(cur.mat)}</small><p>${esc(cur.sous)}</p><span class="mbar"><i style="width:${m*100}%"></i></span><span class="mt">${pc(m)} maîtrisé</span></div></div>
+ $("#cours").innerHTML=`<div class="bar">${coursDe(cur.groupe).length>1?`<button class="back" data-mat="${cur.groupe}">‹ ${esc(GROUPES.find(g=>g[0]===cur.groupe)[1])}</button>`:`<button class="back" data-go="home">‹ Accueil</button>`}<h2>${esc(coursDe(cur.groupe).length>1?cur.nom:GROUPES.find(g=>g[0]===cur.groupe)[1])}</h2></div>
+ <div class="hero2" style="--col:${cur.col}"><span class="th ic">${iconeCours(cur)}</span><div><small>${esc(cur.mat)}</small><p>${esc(cur.sous)}</p><span class="mbar"><i style="width:${m*100}%"></i></span><span class="mt">${pc(m)} maîtrisé</span></div></div>
  <h3 class="mh">Le chemin conseillé</h3><p class="tip l">Tout est ouvert : commence où tu veux. Chaque étape est une petite leçon de 3 à 5 minutes.</p>
  <ol class="path">${E.map((e,i)=>{const pm=maitrise(partItems(cur,e.p)),md=medal(pm),is=sug&&sug.p===e.p;return`<li class="${i%2?"r":""}"><button class="node ${md}${is?" next":""}" data-lecon="${cur.id}|${e.p}"><span class="dot">${md?`<img src="img/i-${md}.webp" alt="${MEDLAB[md]}">`:i+1}</span><span class="nl"><small>${esc(e.lab)}${is?" · <b class='cons'>conseillé</b>":""}</small><b>${esc(e.titre)}</b><span class="mt">${pc(pm)}${md?" · "+MEDLAB[md]:""}</span></span></button></li>`}).join("")}
  <li class="${E.length%2?"r":""}"><button class="node fin" data-revc="${cur.id}"><span class="dot"><img class='ico i' src='img/i-revoir.webp' alt=''></span><span class="nl"><small>Pour finir</small><b>Révision du cours</b><span class="mt">10 questions, tes points faibles d'abord</span></span></button></li>
  <li class="${E.length%2?"":"r"}"><button class="node fin" data-exam="c:${cur.id}"><span class="dot"><img class='ico i' src='img/i-examen.webp' alt=''></span><span class="nl"><small>Comme le jour J</small><b>Examen du cours</b><span class="mt">${save["ex_c:"+cur.id]!=null?"Meilleure note : "+save["ex_c:"+cur.id]+"/20":"20 questions, corrigées à la fin"}</span></span></button></li></ol>
- <h3 class="mh">Toutes les méthodes</h3><div class="modes">${M.map(x=>`<button class="mode${x[3]?" big":""}" data-mode="${x[0]}" style="${x[3]?`background:${cur.col};color:${cur.txt}`:""}${x[4]?";grid-column:1/-1":""}"><img class="ico" src="img/i-${ICM[x[0]]}.webp" alt="" onerror="this.remove()"><b>${x[1]}</b><small>${esc(x[2])}</small></button>`).join("")}</div>
+ <h3 class="mh">Toutes les méthodes</h3><div class="modes">${M.map(x=>`<button class="mode${x[3]?" big":""}" data-mode="${x[0]}" style="${x[3]?`background:${cur.col};color:${cur.txt}`:""}${x[4]?";grid-column:1/-1":""}"><img class="ico" src="img/i-${ICM[x[0]]}.webp" alt="" onerror="this.remove()"><b>${x[1]}</b><small>${x[2]}</small></button>`).join("")}</div>
  <div class="fiche"><b>Ta fiche : ${esc(cur.fiche)}</b><small>Les questions suivent ses parties</small><ol>${cur.parts.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>
  <details class="lex"><summary><img class='ico i' src='img/i-livre.webp' alt=''> Les mots difficiles, expliqués simplement</summary><dl>${cur.mots.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></details>`;
  show("cours");
@@ -171,8 +170,16 @@ function cours(id){
 
 /* ---------- Poser une question, quel que soit son type ----------
  fin(ok, html) est appelé une seule fois, quand elle a répondu ; html = l'explication à afficher. */
-const parle=(t,lent)=>{try{const u=new SpeechSynthesisUtterance(t.replace(/\s*\/\s*/g,", "));u.lang="en-GB";u.rate=lent?.7:.9;const v=speechSynthesis.getVoices().find(v=>/^en(-|_)GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
-const voixOK=()=>"speechSynthesis" in window;
+/* Voix : un fichier audio généré à l'avance (son/<nom>.mp3, liste VOIX injectée dans la page) ;
+ un seul lecteur réutilisé, car l'iPhone n'autorise le son qu'à un lecteur déjà lancé par un toucher.
+ Si le fichier manque ou ne joue pas : la voix intégrée du téléphone. */
+const parleTel=(t,lent)=>{try{const u=new SpeechSynthesisUtterance(t.replace(/\s*\/\s*/g,", "));u.lang="en-GB";u.rate=lent?.7:.9;const v=speechSynthesis.getVoices().find(v=>/^en(-|_)GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const lecteur=typeof Audio!=="undefined"?new Audio():null;
+const parle=(t,lent)=>{const n=typeof VOIX!=="undefined"&&VOIX[t];if(!n||!lecteur)return parleTel(t,lent);
+ try{speechSynthesis.cancel()}catch(e){}
+ lecteur.pause();lecteur.src="son/"+n+".mp3";lecteur.defaultPlaybackRate=lecteur.playbackRate=lent?.72:1;lecteur.preservesPitch=true;
+ const p=lecteur.play();if(p&&p.catch)p.catch(()=>parleTel(t,lent))};
+const voixOK=()=>(typeof VOIX!=="undefined"&&Object.keys(VOIX).length>0)||"speechSynthesis" in window;
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g,"'").replace(/[^a-z0-9' -]/g," ").replace(/\s+/g," ").trim();
 function vocOptions(x){const V=x.c.vocab,bon=x.d[1];const o=[{t:bon,ok:true}];for(const v of shuf(V)){if(o.length>=4)break;if(!o.some(z=>z.t===v[1]))o.push({t:v[1]})}return shuf(o)}
 function poser(x,box,fin){
@@ -361,7 +368,7 @@ function jeuCartes(list,voix=false){
    $("#stage").innerHTML=`<div class="end"><div class="big pop">${su}/${deck.length}</div><p>cartes sues</p>${objectifMini()}${again.length?`<button class="go" id="rev">Revoir les ${again.length} à revoir</button>`:"<p>Tout est su, bravo !</p>"}<button class="go alt" id="all">Recommencer tout</button><button class="go alt" data-go="cours">Retour au cours</button></div>`;
    if(again.length)$("#rev").onclick=()=>jeuCartes(again.slice(),voix);$("#all").onclick=()=>jeuCartes(list,voix);return}
   const k=deck[i];
-  $("#stage").innerHTML=`<div class="top3"><span>Carte ${i+1}/${deck.length}</span><span>${again.length} à revoir</span></div><div class="prog"><i style="width:${i/deck.length*100}%"></i></div><div class="flip"><div class="fc" id="fc" role="button" tabindex="0" aria-label="Retourner la carte"><div class="f">${esc(k[0])}${voix&&voixOK()?`<button class="say" id="sayc" aria-label="Écouter"><img class='ico i' src='img/i-son.webp' alt=''></button>`:""}</div><div class="b">${k[3]?(schema(k[3])?schema(k[3])():""):""}<span>${esc(k[1])}</span>${ref(k[2])}</div></div></div><p class="tip">Touche la carte pour la retourner</p><div class="two"><button class="go alt" id="no">À revoir</button><button class="go" id="yes" style="background:var(--ok)">Je savais ✓</button></div>`;
+  $("#stage").innerHTML=`<div class="top3"><span>Carte ${i+1}/${deck.length}</span><span>${again.length} à revoir</span></div><div class="prog"><i style="width:${i/deck.length*100}%"></i></div><div class="flip"><div class="fc" id="fc" role="button" tabindex="0" aria-label="Retourner la carte"><div class="f">${esc(k[0])}${voix&&voixOK()?`<button class="say" id="sayc" aria-label="Écouter"><img class='ico i' src='img/i-son.webp' alt=''></button>`:""}</div><div class="b">${k[3]?(schema(k[3])?schema(k[3])():""):""}<span>${esc(k[1])}</span>${ref(k[2])}</div></div></div><p class="tip">Touche la carte pour la retourner</p><div class="two"><button class="go alt" id="no">À revoir</button><button class="go" id="yes" style="background:var(--ok)">Je savais <img class='ico i' src='img/i-coche.webp' alt=''></button></div>`;
   const fc=$("#fc");fc.onclick=()=>{fc.classList.toggle("on");son("tap")};fc.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();fc.classList.toggle("on")}};
   if(voix&&$("#sayc")){$("#sayc").onclick=e=>{e.stopPropagation();parle(k[0])};setTimeout(()=>parle(k[0]),200)}
   $("#yes").onclick=()=>{compte(true);i++;draw()};$("#no").onclick=()=>{compte(false);again.push(k);i++;draw()};
@@ -408,7 +415,7 @@ function examen(scope){
   const x=list[n];let body="";
   if(x.opts)body=`<p class="q">${x.t==="trous"?esc(x.d[0]).replace("___",'<span class="blank">?</span>'):x.t==="voc"?"Que veut dire « "+esc(x.d[0])+" » ?":esc(x.d[0])}</p><div class="opts">${x.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join("")}</div>`;
   if(x.t==="vf")body=`<div class="stmt">${esc(x.d[0])}</div><div class="vf"><button style="background:var(--ok)" data-v="1">VRAI</button><button style="background:var(--ko)" data-v="0">FAUX</button></div>`;
-  if(x.t==="calc")body=`<p class="q">${esc(x.q.q)}</p><form id="cf">${calcRow(x.q.unit)}</form>${padHTML()}<p class="tip">Calculatrice autorisée. Formules dans ta tête 😉</p>`;
+  if(x.t==="calc")body=`<p class="q">${esc(x.q.q)}</p><form id="cf">${calcRow(x.q.unit)}</form>${padHTML()}<p class="tip">Calculatrice autorisée.</p>`;
   $("#stage").innerHTML=`<div class="top3"><span>Question ${n+1}/${list.length}</span><span class="chrono" id="chrono">${mmss()}</span></div><div class="prog"><i style="width:${n/list.length*100}%"></i></div>${seul?"":`<span class="tag">${esc(x.c.mat)}</span>`}${body}<button class="go" id="nextQ" disabled>${n+1<list.length?"Question suivante":"Terminer l'examen"}</button><button class="go alt" id="skip">Je ne sais pas, je passe</button>`;
   const nx=$("#nextQ");
   if(x.opts)$$(".opt").forEach(b=>b.onclick=()=>{$$(".opt").forEach(o=>o.classList.remove("sel"));b.classList.add("sel");x.a=+b.dataset.i;nx.disabled=false;son("tap")});
@@ -455,7 +462,7 @@ function progres(){
  <div class="set"><small>Objectif du jour</small><div class="seg">${GOALS.map(([n,l])=>`<button class="${g===n?"on":""}" data-goal="${n}">${l}<small>${n} questions</small></button>`).join("")}</div></div>
  <div class="set row"><span><img class='ico i' src='img/i-son.webp' alt=''> Sons</span><button class="tog${save.snd===false?"":" on"}" data-set="snd" role="switch" aria-checked="${save.snd!==false}"><i></i></button></div>
  <div class="set row"><span><img class='ico i' src='img/i-vibre.webp' alt=''> Vibrations<small>sur iPhone : un petit « tic », selon la version d'iOS</small></span><button class="tog${save.hap===false?"":" on"}" data-set="hap" role="switch" aria-checked="${save.hap!==false}"><i></i></button></div>
- <div class="set"><small><img class='ico i' src='img/i-installer.webp' alt=''> Installer l'app</small><p>${installee()?"L'app est installée sur ton écran d'accueil. 👍":AIDE_INSTALL}</p></div>
+ <div class="set"><small><img class='ico i' src='img/i-installer.webp' alt=''> Installer l'app</small><p>${installee()?"L'app est installée sur ton écran d'accueil. <img class='ico i' src='img/i-pouce.webp' alt=''>":AIDE_INSTALL}</p></div>
  <p class="note">Les questions viennent de tes fiches de révision : en cas de doute, la fiche fait foi. Ta progression reste sur ce téléphone.</p>`;
  show("progres");
 }
@@ -471,7 +478,7 @@ onGoal=({n,gel})=>{
 /* ---------- Tous les clics de l'app passent ici ---------- */
 document.addEventListener("click",e=>{
  const T=e.target;
- const tab=T.closest("[data-tab]");if(tab){({home,revoir:revoirView,progres})[tab.dataset.tab]();return}
+ const tab=T.closest("[data-tab]");if(tab){({home,revoir:revoirView,progres,boutique})[tab.dataset.tab]();return}
  const g=T.closest("[data-go]");if(g){const v=g.dataset.go;if(v==="hub"){playShell("Coin calculs","cours");calcHub();return}if(v==="revoir")return revoirView();if(v==="home"||!cur)return home();return cours(cur.id)}
  const x=T.closest("[data-cx]");if(x){runCx(x.dataset.cx);return}
  const l=T.closest("[data-lecon]");if(l){const[id,p]=l.dataset.lecon.split("|");lecon(id,/^\d+$/.test(p)?+p:p);return}
