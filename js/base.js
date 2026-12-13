@@ -1,0 +1,109 @@
+/* ============ Socle : outils communs, mémoire, flammes, sons et vibrations ============
+ Chargé en premier : les fichiers de cours (COURS.push) et le coin calculs s'en servent. */
+const COURS=[];
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fr=(x,d=1)=>(+(+x).toFixed(d)).toString().replace(".",",").replace("-","−");
+const pl=(n,mot)=>n+" "+mot+(n>1?"s":"");
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur=null,tick=null;
+
+/* ---------- La mémoire : tout est gardé sur le téléphone (localStorage) ---------- */
+let save={};try{save=JSON.parse(localStorage.getItem("revphoto")||"{}")}catch(e){save={}}
+const store=()=>{try{localStorage.setItem("revphoto",JSON.stringify(save))}catch(e){}};
+save.m=save.m||{};save.d=save.d||{};save.hist=save.hist||{};
+save.faits=save.faits||[];save.streak=save.streak||{n:0,best:0,last:null,gels:0,gelDays:[]};
+/* demande à iOS de ne pas effacer ces données (sans garantie, mais ça ne coûte rien) */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- Les jours (en heure du téléphone) ---------- */
+const dayStr=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dayNum=s=>{const[y,m,d]=s.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const numDay=n=>new Date(n*864e5).toISOString().slice(0,10);
+const today=()=>dayNum(dayStr());
+
+/* ---------- Schémas et renvois à la fiche ---------- */
+const schema=(k,c=cur)=>k?(c&&c.schemas&&c.schemas[k])||IL[k]||null:null;
+const ill=k=>{const f=schema(k);return f?`<div class="ill">${f()}</div>`:""};
+const why=k=>{const f=schema(k);return f?`<div class="why"><small>Regarde pourquoi :</small>${f()}</div>`:""};
+const ref=(p,c=cur)=>!c?"":`<span class="ref">📄 Fiche ${esc(c.mat)} · ${p==="voc"?"le vocabulaire (fin de la fiche)":p===0?"début de la fiche (« Sur l'objectif, on lit… »)":"partie "+p+" : "+esc(c.parts[p-1]||"")}</span>`;
+const showAfter=()=>{const a=$("#after");if(a)a.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})};
+
+/* ---------- Maîtrise : chaque question a un niveau de 0 à 3 ----------
+ Juste : le niveau monte d'un cran, et la question revient plus tard (1, 3 puis 7 jours).
+ Faux : retour au niveau 0, et elle revient dans « À revoir » dès aujourd'hui. */
+const ECART=[0,1,3,7];
+const lvl=k=>save.m[k]??-1;
+const pts=k=>[0,0,.5,.8,1][lvl(k)+1];
+function note(k,ok){
+ if(!k)return;const l=lvl(k);const n=ok?Math.min(3,Math.max(l,0)+1):0;
+ save.m[k]=n;save.d[k]=today()+ECART[n];
+}
+const aRevoir=k=>k in save.m&&save.d[k]<=today()&&save.m[k]<3;
+
+/* ---------- Objectif du jour et flammes ----------
+ La flamme du jour s'allume quand l'objectif (10, 20 ou 30 questions) est atteint.
+ Chaque semaine, elle reçoit un gel (2 au plus en réserve) : un gel protège la série d'un jour manqué. */
+const GOALS=[[10,"Tranquille","environ 5 minutes"],[20,"Régulière","environ 10 minutes"],[30,"À fond","environ 15 minutes"]];
+const jour=()=>save.hist[dayStr()]||0;
+/* un gel offert à la première ouverture de chaque semaine (semaines du lundi au dimanche) */
+function gelSemaine(){
+ const s=save.streak,w=Math.floor((today()+3)/7);/* le 1er janvier 1970 était un jeudi : +3 cale les semaines sur le lundi */
+ if(s.gelWeek===w)return false;
+ s.gelWeek=w;const neuf=s.gels<2;if(neuf)s.gels++;store();return neuf;
+}
+function majFlamme(){
+ const s=save.streak,t=today();
+ if(!s.last||s.n===0)return;
+ const ecart=t-dayNum(s.last);
+ if(ecart<=1)return;
+ const manques=ecart-1;
+ if(s.gels>=manques){s.gels-=manques;for(let i=1;i<=manques;i++)s.gelDays.push(numDay(dayNum(s.last)+i));s.last=numDay(t-1);}
+ else{s.n=0;}
+ store();
+}
+let onGoal=null;/* rempli par l'app : la fête quand l'objectif est atteint */
+function compte(ok,k,muet){
+ note(k,ok);
+ const d=dayStr(),avant=save.hist[d]||0;save.hist[d]=avant+1;
+ const g=save.goal||20,s=save.streak;
+ let fete=null;
+ if(avant<g&&avant+1>=g&&s.last!==d){
+  majFlamme();/* hier fait (ou couvert par un gel) : la série continue ; sinon elle repart à 1 */
+  s.n=s.last===numDay(today()-1)?s.n+1:1;
+  s.last=d;s.best=Math.max(s.best||0,s.n);
+  fete={n:s.n,gel:false};
+ }
+ /* on ne garde que 90 jours d'historique */
+ const ks=Object.keys(save.hist);if(ks.length>90)ks.sort().slice(0,ks.length-90).forEach(x=>delete save.hist[x]);
+ store();
+ if(!muet)retour(ok?"ok":"ko");
+ if(fete&&onGoal)setTimeout(()=>onGoal(fete),ok?350:600);
+}
+const flammeOn=()=>save.streak.last===dayStr();
+
+/* ---------- Sons (courts, doux) et vibrations ---------- */
+let AC=null;
+function son(k){
+ if(save.snd===false)return;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+  const notes={ok:[[660,0],[880,.08]],ko:[[220,0],[180,.1]],fin:[[523,0],[659,.1],[784,.2],[1047,.3]],flamme:[[392,0],[523,.09],[659,.18],[784,.27],[1047,.4]],tap:[[500,0]]}[k]||[];
+  for(const[f,t]of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=k==="ko"?"triangle":"sine";o.frequency.value=f;
+   const t0=AC.currentTime+t;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(k==="tap"?.05:.12,t0+.015);g.gain.exponentialRampToValueAtTime(.001,t0+(k==="tap"?.06:.18));
+   o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+.2)}
+ }catch(e){}
+}
+/* Sur iPhone, Safari n'a pas d'API de vibration. Astuce : cocher un interrupteur iOS (input switch)
+ déclenche un petit « tic » sur les iOS récents. Sur Android, navigator.vibrate marche. */
+let hapEl=null;
+function vibre(k){
+ if(save.hap===false)return;
+ try{
+  if(navigator.vibrate){navigator.vibrate(k==="ko"?[25,60,25]:k==="fin"||k==="flamme"?[20,40,20,40,60]:12);return}
+  if(!hapEl){hapEl=document.createElement("label");hapEl.setAttribute("aria-hidden","true");hapEl.style.cssText="position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";hapEl.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(hapEl)}
+  hapEl.click();
+ }catch(e){}
+}
+const retour=k=>{son(k);vibre(k)};
