@@ -27,6 +27,9 @@ const today=()=>dayNum(dayStr());
 /* ---------- Schémas et renvois à la fiche ---------- */
 /* Les illustrations générées (Gemini) remplacent le dessin en code quand elles existent.
    ILLUS (liste des noms) est écrite dans la page par outils/fabrique_site.py. */
+/* Titres des animations (vidéos anim/<clé>.mp4), pour le bloc « En animation » des pages de cours */
+const ANIM_TITRES={cht_bascule:"La bascule du corps avant",cht_decentre:"Le décentrement",diaph:"Le diaphragme, cran par cran",macro:"Mise au point et macro 1:1",rle:"La compression RLE",raid5:"RAID 5 : panne et reconstruction",latente:"L'image latente, du cristal au négatif",pdc:"La profondeur de champ"};
+const animBloc=k=>`<div class="anim" data-anim="${k}"><img class="illus" src="anim/${k}.webp" alt="" loading="lazy"><button class="voir-anim" type="button"><img src="img/i-play.webp" alt="">Animation</button></div>`;
 const illusImg=k=>()=>(typeof ANIMS!=="undefined"&&ANIMS.includes(k))
  ?`<div class="anim" data-anim="${k}"><img class="illus" src="img/s-${k}.webp" alt="" loading="lazy"><button class="voir-anim" type="button"><img src="img/i-play.webp" alt="">Animation</button></div>`
  :`<img class="illus" src="img/s-${k}.webp" alt="" loading="lazy">`;
@@ -83,7 +86,21 @@ let onGoal=null;/* rempli par l'app : la fête quand l'objectif est atteint */
  1 pièce par bonne réponse, 10 quand la flamme du jour s'allume. Elles se dépensent dans la boutique. */
 let onPieces=null;/* rempli par l'app : le petit « +1 » qui s'envole vers le compteur */
 function gagne(n){save.pieces=(save.pieces||0)+n;store();if(onPieces)onPieces(n)}
-function compte(ok,k,muet){
+/* Pièces : une même question rapporte 1 pièce au plus 3 fois, puis plus rien jusqu'à 1 h après la
+ première pièce (pour qu'on ne refasse pas la même question en boucle juste pour gagner). Pas de
+ message : la règle est expliquée dans la boutique (« Comment gagner des pièces ? »).
+ save.gainQ[clé] = [pièces déjà gagnées, heure de la première]. Le bonus du jour (10) n'est pas limité. */
+const PAUSE_PIECES=3600e3,MAX_PIECES_Q=3;
+save.gainQ=save.gainQ||{};save.vus=save.vus||{};
+for(const c in save.gainQ)if(Date.now()-save.gainQ[c][1]>=PAUSE_PIECES)delete save.gainQ[c];
+function pieceOK(cle){
+ if(!cle)return true;/* exercices tirés au hasard (calculs) : pas de clé, pas de limite */
+ const t=Date.now();let e=save.gainQ[cle];
+ if(!e||t-e[1]>=PAUSE_PIECES)e=save.gainQ[cle]=[0,t];
+ if(e[0]>=MAX_PIECES_Q)return false;
+ e[0]++;return true;
+}
+function compte(ok,k,muet,cle){
  note(k,ok);
  const d=dayStr(),avant=save.hist[d]||0;save.hist[d]=avant+1;
  const g=save.goal||20,s=save.streak;
@@ -97,7 +114,7 @@ function compte(ok,k,muet){
  /* on ne garde que 90 jours d'historique */
  const ks=Object.keys(save.hist);if(ks.length>90)ks.sort().slice(0,ks.length-90).forEach(x=>delete save.hist[x]);
  store();
- if(ok)gagne(1);
+ if(ok&&pieceOK(cle||k))gagne(1);
  if(fete)gagne(10);
  if(!muet)retour(ok?"ok":"ko");
  if(fete&&onGoal)setTimeout(()=>onGoal(fete),ok?350:600);

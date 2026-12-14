@@ -138,12 +138,12 @@ function matiere(gr){
 }
 
 /* ---------- Page d'un cours : le chemin et toutes les méthodes ---------- */
-const ICM={coin:"calculs",calcl:"calculs",vcarte:"son",quiz:"quiz",vf:"vf",match:"match",cards:"cartes",trous:"trous",trie:"trie",ordre:"ordre",vecoute:"oreille",vecris:"ecrire",vmatch:"match"};
+const ICM={coin:"calculs",calcl:"calculs",vcarte:"son",quiz:"quiz",vf:"vf",match:"match",cards:"cartes",trous:"trous",trie:"trie",ordre:"ordre",vecoute:"oreille",vecris:"ecrire",vmatch:"match",lexique:"livre"};
 function methodes(c){
  const M=[];
  if(c.calc===true)M.push(["coin","Coin calculs","10 jeux pour s'entraîner aux calculs, du plus facile au plus dur",1]);
  else if(gensOf(c).length)M.push(["calcl","Calculs","Des calculs tout neufs à chaque fois, avec indice et calculatrice",1]);
- if(c.vocab)M.push(["vcarte","Cartes de vocabulaire",`Les ${c.vocab.length} mots, avec la prononciation`,1]);
+ if(c.vocab)M.push(["lexique","Tout le vocabulaire (A → Z)",`Les ${c.vocab.length} mots comme sur la fiche, avec la recherche`,1],["vcarte","Cartes de vocabulaire",`Les ${c.vocab.length} mots, avec la prononciation`,1]);
  M.push(["quiz","Quiz à étoiles","10 questions"+(save[c.id]?" · "+"<span class='etoiles'>"+"<img class='ico i' src='img/i-etoile.webp' alt=''>".repeat(save[c.id])+"<img class='ico i off' src='img/i-etoile.webp' alt=''>".repeat(3-save[c.id])+"</span>":"")],["vf","Vrai ou faux","90 s ou sans chrono"],["match","Associer","relie les mots"],["cards","Cartes mémoire",pl(c.cards.length,"carte")]);
  if((c.trous||[]).length)M.push(["trous","Texte à trous",pl(c.trous.length,"phrase")]);
  if((c.trie||[]).length)M.push(["trie","Trie","range dans la bonne case"]);
@@ -162,6 +162,7 @@ function cours(id){
  <ol class="path">${E.map((e,i)=>{const pm=maitrise(partItems(cur,e.p)),md=medal(pm),is=sug&&sug.p===e.p;return`<li class="${i%2?"r":""}"><button class="node ${md}${is?" next":""}" data-lecon="${cur.id}|${e.p}"><span class="dot">${md?`<img src="img/i-${md}.webp" alt="${MEDLAB[md]}">`:i+1}</span><span class="nl"><small>${esc(e.lab)}${is?" · <b class='cons'>conseillé</b>":""}</small><b>${esc(e.titre)}</b><span class="mt">${pc(pm)}${md?" · "+MEDLAB[md]:""}</span></span></button></li>`}).join("")}
  <li class="${E.length%2?"r":""}"><button class="node fin" data-revc="${cur.id}"><span class="dot"><img class='ico i' src='img/i-revoir.webp' alt=''></span><span class="nl"><small>Pour finir</small><b>Révision du cours</b><span class="mt">10 questions, tes points faibles d'abord</span></span></button></li>
  <li class="${E.length%2?"":"r"}"><button class="node fin" data-exam="c:${cur.id}"><span class="dot"><img class='ico i' src='img/i-examen.webp' alt=''></span><span class="nl"><small>Comme le jour J</small><b>Examen du cours</b><span class="mt">${save["ex_c:"+cur.id]!=null?"Meilleure note : "+save["ex_c:"+cur.id]+"/20":"20 questions, corrigées à la fin"}</span></span></button></li></ol>
+ ${animsDe(cur).length?`<h3 class="mh">En animation</h3><div class="anims">${animsDe(cur).map(k=>`<figure>${animBloc(k)}<figcaption>${esc(ANIM_TITRES[k]||"")}</figcaption></figure>`).join("")}</div>`:""}
  <h3 class="mh">Toutes les méthodes</h3><div class="modes">${M.map(x=>`<button class="mode${x[3]?" big":""}" data-mode="${x[0]}" style="${x[3]?`background:${cur.col};color:${cur.txt}`:""}${x[4]?";grid-column:1/-1":""}"><img class="ico" src="img/i-${ICM[x[0]]}.webp" alt="" onerror="this.remove()"><b>${x[1]}</b><small>${x[2]}</small></button>`).join("")}</div>
  <div class="fiche"><b>Ta fiche : ${esc(cur.fiche)}</b><small>Les questions suivent ses parties</small><ol>${cur.parts.map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>
  <details class="lex"><summary><img class='ico i' src='img/i-livre.webp' alt=''> Les mots difficiles, expliqués simplement</summary><dl>${cur.mots.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></details>`;
@@ -309,7 +310,7 @@ function revCours(id){
 
 /* ---------- Les méthodes d'un cours ---------- */
 function startMode(k){
- const c=cur,I=itemsOf(c),T={quiz:"Quiz",vf:"Vrai ou faux",match:"Associer",cards:"Cartes mémoire",trous:"Texte à trous",trie:"Trie",ordre:"Remets dans l'ordre",coin:"Coin calculs",calcl:"Calculs",vcarte:"Cartes de vocabulaire",vecoute:"Écoute et choisis",vecris:"Écris le mot",vmatch:"Associer le vocabulaire"};
+ const c=cur,I=itemsOf(c),T={quiz:"Quiz",vf:"Vrai ou faux",match:"Associer",cards:"Cartes mémoire",trous:"Texte à trous",trie:"Trie",ordre:"Remets dans l'ordre",coin:"Coin calculs",calcl:"Calculs",vcarte:"Cartes de vocabulaire",vecoute:"Écoute et choisis",vecris:"Écris le mot",vmatch:"Associer le vocabulaire",lexique:"Tout le vocabulaire"};
  playShell(T[k],"cours");
  const run=(t,nb,extra={})=>serie({items:shuf(I.filter(x=>x.t===t)).slice(0,nb).map(x=>({...x,...extra})),fin:(s,tt,R)=>finStd(s,tt,R,{again:()=>startMode(k)})});
  if(k==="quiz")return serie({items:shuf(I.filter(x=>x.t==="quiz")).slice(0,10),fin:(s,t,R)=>{const st=s>=8?3:s>=6?2:s>=4?1:0;const nv=st>(save[c.id]||0);if(nv){save[c.id]=st;store()}finStd(s,t,R,{again:()=>startMode("quiz"),extra:`<div class="stars">${"★".repeat(st)+"☆".repeat(3-st)}</div>${nv?"<p><b>Nouveau record !</b></p>":""}`})}});
@@ -325,6 +326,37 @@ function startMode(k){
  if(k==="vecoute")return run("voc",10,{mode:"ecoute"});
  if(k==="vecris")return run("voc",10,{mode:"ecris"});
  if(k==="vmatch")return jeuMatch(c.vocab);
+ if(k==="lexique")return lexique(c);
+}
+
+/* Animations d'un cours : celles dont la clé apparaît dans ses données (questions, cartes…) */
+const animsDe=c=>{if(typeof ANIMS==="undefined")return[];const t=JSON.stringify(c,(k,v)=>k[0]==="_"?undefined:v);return ANIMS.filter(k=>t.includes('"'+k+'"'))};
+
+/* Tout le vocabulaire, de A à Z comme à la fin de la fiche (sans compter a, an, the, to devant),
+ avec une recherche qui ignore les accents et les majuscules, en anglais comme en français. */
+const sansAccent=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const cleAZ=en=>sansAccent(en).replace(/^(a|an|the|to)\s+/,"").replace(/[^a-z0-9 ]/g,"").trim();
+function lexique(c){
+ const V=c.vocab.map(([en,f],i)=>({en,f,k:cleAZ(en),n:sansAccent(en+" | "+f)})).sort((a,b)=>a.k.localeCompare(b.k));
+ const lettres=[...new Set(V.map(v=>v.k[0].toUpperCase()))];
+ $("#stage").innerHTML=`<div class="lexhaut"><input type="search" class="ans cherche" id="cherche" placeholder="Mot anglais ou français" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Chercher un mot"><div class="abc">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l=>`<button type="button" data-l="${l}"${lettres.includes(l)?"":" disabled"}>${l}</button>`).join("")}</div><p class="tip l" id="nb"></p></div><div id="lexL"></div>`;
+ const marque=(t,q)=>{if(!q)return esc(t);const n=sansAccent(t),i=n.indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))};
+ const dessine=()=>{
+  const q=sansAccent($("#cherche").value.trim()),L=q?V.filter(v=>v.n.includes(q)):V;
+  $("#nb").textContent=q?(L.length?pl(L.length,"mot")+" trouvé"+(L.length>1?"s":""):"Aucun mot ne correspond. Essaie le début du mot, ou en français."):pl(V.length,"mot")+", rangés comme sur la fiche";
+  let h="",l0="";
+  for(const v of L){const l=v.k[0].toUpperCase();if(!q&&l!==l0){h+=`<h3 class="mh lettre" id="lx-${l}">${l}</h3>`;l0=l}
+   h+=`<div><b>${marque(v.en,q)}</b>${voixOK()?`<button class="say" data-parle="${esc(v.en)}" aria-label="Écouter"><img class='ico i' src='img/i-son.webp' alt=''></button>`:""}<span>${marque(v.f,q)}</span></div>`}
+  $("#lexL").className="vlist";$("#lexL").innerHTML=h;
+  $(".abc").classList.toggle("hide",!!q);
+ };
+ dessine();
+ /* l'en-tête de recherche se colle sous le bandeau : on mesure leurs hauteurs pour les sauts A → Z */
+ const r=document.documentElement.style,hb=$(".top").getBoundingClientRect().height;
+ r.setProperty("--haut-bandeau",hb+"px");r.setProperty("--lex-marge",(hb+$(".lexhaut").getBoundingClientRect().height+8)+"px");
+ $("#cherche").oninput=dessine;
+ $(".abc").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const t=$("#lx-"+b.dataset.l);if(t)t.scrollIntoView({behavior:calm?"auto":"smooth"})};
+ $("#lexL").onclick=e=>{const b=e.target.closest("[data-parle]");if(b)parle(b.dataset.parle)};
 }
 
 /* Vrai ou faux : 90 secondes ou sans chrono */
@@ -353,7 +385,7 @@ function jeuMatch(all){
  $$(".tile").forEach(b=>b.onclick=()=>{
   if(b.classList.contains("done"))return;
   if(!sel||sel.dataset.s===b.dataset.s){if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");if(cur.vocab&&b.dataset.s==="L"&&voixOK()&&all===cur.vocab)parle(b.textContent);return}
-  if(sel.dataset.i===b.dataset.i){sel.classList.remove("sel");sel.classList.add("done");b.classList.add("done");done++;sel=null;compte(true);
+  if(sel.dataset.i===b.dataset.i){sel.classList.remove("sel");sel.classList.add("done");b.classList.add("done");done++;sel=null;compte(true,null,false,"m:"+cur.id+":"+b.textContent);
    if(done===ps.length){const k="match_"+cur.id+(all===cur.vocab?"_voc":""),rec=save[k]==null||errs<save[k];if(rec){save[k]=errs;store()}son("fin");
     $("#after").innerHTML=`<div class="end"><div class="big pop">${errs===0?"Parfait !":pl(errs,"erreur")}</div>${rec?"<p><b>Nouveau record !</b></p>":`<p class="tip">Ton record : ${pl(save[k],"erreur")}</p>`}${objectifMini()}<button class="go" id="again">Rejouer (d'autres mots)</button><button class="go alt" data-go="cours">Retour au cours</button></div>`;$("#again").onclick=()=>jeuMatch(all);showAfter()}}
   else{errs++;compte(false);$("#er").textContent=errs;const a=sel;[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad","sel"),400)});sel=null}
@@ -371,7 +403,7 @@ function jeuCartes(list,voix=false){
   $("#stage").innerHTML=`<div class="top3"><span>Carte ${i+1}/${deck.length}</span><span>${again.length} à revoir</span></div><div class="prog"><i style="width:${i/deck.length*100}%"></i></div><div class="flip"><div class="fc" id="fc" role="button" tabindex="0" aria-label="Retourner la carte"><div class="f">${esc(k[0])}${voix&&voixOK()?`<button class="say" id="sayc" aria-label="Écouter"><img class='ico i' src='img/i-son.webp' alt=''></button>`:""}</div><div class="b">${k[3]?(schema(k[3])?schema(k[3])():""):""}<span>${esc(k[1])}</span>${ref(k[2])}</div></div></div><p class="tip">Touche la carte pour la retourner</p><div class="two"><button class="go alt" id="no">À revoir</button><button class="go" id="yes" style="background:var(--ok)">Je savais <img class='ico i' src='img/i-coche.webp' alt=''></button></div>`;
   const fc=$("#fc");fc.onclick=()=>{fc.classList.toggle("on");son("tap")};fc.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();fc.classList.toggle("on")}};
   if(voix&&$("#sayc")){$("#sayc").onclick=e=>{e.stopPropagation();parle(k[0])};setTimeout(()=>parle(k[0]),200)}
-  $("#yes").onclick=()=>{compte(true);i++;draw()};$("#no").onclick=()=>{compte(false);again.push(k);i++;draw()};
+  const cle="c:"+cur.id+":"+(Array.isArray(k)?k[0]:k);$("#yes").onclick=()=>{compte(true,null,false,cle);i++;draw()};$("#no").onclick=()=>{compte(false);again.push(k);i++;draw()};
  };
  draw();
 }
@@ -387,7 +419,7 @@ function jeuCalc(c,tot=6){
   wirePm($("#cf"));wirePad();$("#hintC").onclick=()=>$("#hintBox").classList.toggle("hide");
   $("#cf").onsubmit=e=>{e.preventDefault();if($("#next"))return;const v=readNum($("#cf .ans").value);
    if(isNaN(v)){$("#after").innerHTML=`<div class="expl">Écris un nombre (avec une virgule si besoin).</div>`;return}
-   const ok=near(v,q.ans);compte(ok);if(ok)score++;else miss.push(q);
+   const ok=near(v,q.ans);compte(ok,null,false,q.q);if(ok)score++;else miss.push(q);
    let tip="";if(!ok){tip=calcTip(q,v);const tr=(q.traps||[]).find(z=>near(v,z.v));if(!tip&&tr)tip="Ta réponse : on la trouve si on a "+tr.why+"."}
    $("#after").innerHTML=`<div class="expl ${ok?"bon":"rate"}"><b>${ok?"Juste !":"Pas tout à fait."}</b> ${tip?esc(tip)+"<br>":""}Réponse : ${esc(withU(q.ans,q.unit))}<br>${esc(q.sol)}${ref(q.part,c)}</div><button class="go" id="next">${n+1<tot?"Suivant":"Voir mon score"}</button>`;
    if($("#pad"))$("#pad").classList.add("hide");$("#next").onclick=()=>{n++;draw();window.scrollTo(0,0)};showAfter()};
@@ -425,15 +457,17 @@ function examen(scope){
  };
  const finir=()=>{
   clearInterval(tick);const duree=mmss(),per=new Map(L.map(c=>[c,{ok:0,tot:0}]));let sur20=0;const errs=[];
+  const gains=[];
   for(const x of list){let ok=false,tienne="(pas de réponse)",bon="",ex="",part;
    if(x.opts){ok=x.a!=null&&x.opts[x.a].ok;if(x.a!=null)tienne=x.opts[x.a].t;bon=x.opts.find(o=>o.ok).t;ex=x.t==="quiz"?x.d[2]:x.t==="trous"?x.d[4]||"":x.d[0]+" = "+x.d[1];part=itemPart(x)}
    if(x.t==="vf"){ok=x.a!=null&&x.a===x.d[1];if(x.a!=null)tienne=x.a?"VRAI":"FAUX";bon=x.d[1]?"VRAI":"FAUX";ex=x.d[2];part=x.d[3]}
    if(x.t==="calc"){const v=readNum(x.a);ok=!isNaN(v)&&near(v,x.q.ans);if(x.a!=null&&x.a!=="")tienne=x.a+" "+x.q.unit;bon=withU(x.q.ans,x.q.unit);const tip=ok||isNaN(v)?"":calcTip(x.q,v);ex=(tip?tip+" ":"")+x.q.sol;part=x.q.part}
    if(x.k)note(x.k,ok);/* la maîtrise suit aussi l'examen */
+   gains.push([ok,x.k||null]);
    const r=per.get(x.c);r.tot++;if(ok){r.ok++;sur20++}else errs.push({x,tienne,bon,ex,part});
   }
-  /* les 20 réponses comptent pour l'objectif du jour (sans 20 sons d'un coup) */
-  for(let i=0;i<list.length;i++)compte(true,null,true);
+  /* les 20 réponses comptent pour l'objectif du jour (sans 20 sons d'un coup) ; seules les bonnes rapportent une pièce */
+  for(const[ok,cle]of gains)compte(ok,null,true,cle);
   const k="ex_"+scope,rec=save[k]==null||sur20>save[k];if(rec){save[k]=sur20;store()}
   son("fin");vibre("fin");
   const msg=sur20>=16?"Excellent, tu es prête !":sur20>=12?"Très bien, encore quelques points à revoir.":sur20>=10?"C'est la moyenne : regarde tes erreurs, elles te disent quoi relire.":"Pas grave : chaque erreur ci-dessous te dit exactement quoi relire dans ta fiche.";
