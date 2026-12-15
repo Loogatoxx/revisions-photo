@@ -49,10 +49,11 @@ const whyC=(k,c)=>{const f=schema(k,c);return f?`<div class="why"><small>Regarde
  La série compte en jours du calendrier, pas en tranches de 24 h : la flamme du jour peut
  s'allumer jusqu'à 23 h 59. Le compteur dit combien de temps il reste. */
 function avantMinuit(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const min=Math.max(1,Math.ceil((m-d)/60000));return min>=60?`${Math.floor(min/60)} h ${String(min%60).padStart(2,"0")}`:`${min} min`}
-function texteMinuit(){
- const s=save.streak,t=avantMinuit();
- if(flammeOn())return`<img class='ico i' src='img/i-chrono.webp' alt=''> Nouvelle journée dans <b>${t}</b>.`;
- return`<img class='ico i' src='img/i-chrono.webp' alt=''> Plus que <b>${t}</b> avant minuit${s.n>0?" pour garder ta série":" pour allumer ta flamme"}.${s.n>0&&s.gels?" Sinon, un gel la protégera.":""}`;
+function texteMinuit(){return`<img class='ico i' src='img/i-chrono.webp' alt=''> <b>${avantMinuit()}</b>`}/* juste le temps ; l'explication est dans la bulle « i » */
+function infoJour(){
+ const s=save.streak,g=save.goal||20;
+ if(flammeOn())return`Ta flamme du jour est allumée. Une nouvelle journée commence à minuit : reviens demain pour la garder.`;
+ return`Réponds à <b>${g} questions</b> avant minuit pour allumer ta flamme${s.n>0?" et garder ta série":""}. Le chrono montre le temps qu'il reste.${s.n>0&&s.gels?" Si tu n'y arrives pas, un gel protégera ta série.":""}`;
 }
 let jourAffiche=dayStr();
 setInterval(()=>{const e=$("#cd");if(e)e.innerHTML=texteMinuit();
@@ -104,7 +105,7 @@ function home(){
  const gelNeuf=gelSemaine();majFlamme();cur=null;
  const g=save.goal,n=jour(),on=flammeOn(),{c,e}=suite(),due=dues().length;
  $("#home").innerHTML=`${ios&&!installee()&&!save.noInstall?`<div class="install"><b><img class='ico i' src='img/i-installer.webp' alt=''> Installe l'app sur ton iPhone</b><p>${AIDE_INSTALL}</p><button class="go alt" data-noinstall>Plus tard</button></div>`:""}
- <div class="today">${anneau(Math.min(1,n/g),on)}<div><small>Objectif du jour</small><b>${on?"Flamme allumée !":Math.min(n,g)+" / "+g+" questions"}</b><span>${on?"Bravo ! Reviens demain pour la garder.":`Encore ${pl(g-n,"question")} pour allumer ta flamme.`}</span><span class="cd" id="cd">${texteMinuit()}</span></div></div>
+ <div class="today">${anneau(Math.min(1,n/g),on)}<div><small>Objectif du jour</small><b>${on?"Flamme allumée !":Math.min(n,g)+" / "+g+" questions"}</b><span class="cd" id="cd">${texteMinuit()}</span></div>${infoBtn("jour","Comment marche l'objectif du jour")}</div>${bulle("jour",infoJour())}
  <div class="two cta"><button class="go" data-lecon="${c.id}|${e.p}"><img class='ico i' src='img/i-play.webp' alt=''> Continuer<small>${esc(c.mat)} · ${esc(e.lab)}</small></button><button class="go alt" data-tab="revoir"><img class='ico i' src='img/i-revoir.webp' alt=''> À revoir<small>${due?pl(due,"question"):"rien pour l'instant"}</small></button></div>
  <h3 class="gh">Tes matières</h3><div class="mats">${GROUPES.filter(([gr])=>coursDe(gr).length).map(tuile).join("")}${tuileExam()}</div>`;
  show("home");
@@ -505,7 +506,7 @@ function progres(){
 onGoal=({n,gel})=>{
  save.faits=save.faits||[];const d=dayStr();if(!save.faits.includes(d)){save.faits.push(d);if(save.faits.length>120)save.faits.shift();store()}
  son("flamme");vibre("flamme");
- const f=$("#fete");f.innerHTML=`<div class="fbox">${flammeSVG(110)}<b>${pl(n,"jour")} d'affilée !</b><p>${gel?"7 jours de plus : tu gagnes un <b>gel <img class='ico i' src='img/i-gel.webp' alt=''></b>. Il protégera ta série si tu rates un jour.":"Objectif du jour atteint : ta flamme est allumée."}</p><button class="go" id="feteOk">Continuer</button></div>`;
+ const f=$("#fete");f.innerHTML=`<div class="fbox">${flammeSVG(110)}<b>${pl(n,"jour")} d'affilée !</b><p>${gel?"7 jours de plus : tu gagnes un <b>gel <img class='ico i' src='img/i-gel.webp' alt=''></b>. Il protégera ta série si tu rates un jour.":"Objectif du jour atteint : ta flamme est allumée."}</p>${(()=>{const L=typeof verifPaliers==="function"?verifPaliers():[];return L.length?`<p class="palierneuf">${phrasePaliers(L)}</p>`:""})()}<button class="go" id="feteOk">Continuer</button></div>`;
  f.classList.remove("hide");$("#feteOk").onclick=()=>{f.classList.add("hide");majTop()};majTop();
 };
 

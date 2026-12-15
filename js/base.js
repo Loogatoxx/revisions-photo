@@ -3,6 +3,16 @@
 const COURS=[];
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
+/* Bulles d'info : un petit bouton bleu « i » ouvre une bulle d'explication, au lieu d'un paragraphe
+ toujours affiché. Une seule bulle ouverte à la fois ; toucher ailleurs la ferme. */
+const infoBtn=(id,quoi="Plus d'infos")=>`<button class="info" data-info="${id}" aria-expanded="false" aria-label="${quoi}"><img src="img/i-info.webp" alt=""></button>`;
+const bulle=(id,html)=>`<div class="bulle" id="bulle-${id}" hidden>${html}</div>`;
+document.addEventListener("click",e=>{
+ if(e.target.closest(".bulle"))return;
+ const b=e.target.closest(".info");
+ $$(".bulle:not([hidden])").forEach(x=>{if(!b||x.id!=="bulle-"+b.dataset.info){x.hidden=true;$(`.info[data-info="${x.id.slice(6)}"]`)?.setAttribute("aria-expanded","false")}});
+ if(b){const x=document.getElementById("bulle-"+b.dataset.info);if(x){x.hidden=!x.hidden;b.setAttribute("aria-expanded",String(!x.hidden))}}
+});
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fr=(x,d=1)=>(+(+x).toFixed(d)).toString().replace(".",",").replace("-","−");
@@ -118,6 +128,12 @@ function compte(ok,k,muet,cle){
  if(fete)gagne(10);
  if(!muet)retour(ok?"ok":"ko");
  if(fete&&onGoal)setTimeout(()=>onGoal(fete),ok?350:600);
+}
+/* Mode triche, pour tester sur le Mac seulement (adresse localhost + « ?triche ») : record de 100 jours
+ (tous les paliers), série en cours de 100 jours, 2 gels et 99 999 pièces. Sans effet sur le site en ligne. */
+if(location.hostname==="localhost"&&/[?&]triche\b/.test(location.search)){
+ Object.assign(save.streak,{n:100,best:Math.max(100,save.streak.best||0),last:dayStr(new Date(Date.now()-864e5)),gels:2});
+ save.pieces=99999;store();history.replaceState(null,"",location.pathname);
 }
 const flammeOn=()=>save.streak.last===dayStr();
 
