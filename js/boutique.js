@@ -312,7 +312,7 @@ function dessineBoutique(r){
  $("#boutique").innerHTML=` <h2 class="ttl">Boutique</h2>
  <div class="bourse"><img src="img/i-tas.webp" alt="" onerror="this.src='img/i-piece.webp'"><div><small>Tes pièces</small><b>${save.pieces}</b></div>${infoBtn("pieces","Comment gagner des pièces")}</div>
  ${bulle("pieces",`<ul>
-  <li><b>1 pièce</b> par bonne réponse, dans tous les exercices : quiz, vrai ou faux, paires, cartes, calculs, examen.</li>
+  <li><b>1 pièce</b> par bonne réponse, dans tous les exercices : quiz, vrai ou faux, textes à trous, paires, cartes, calculs, examen (l'examen te les donne toutes à la fin).</li>
   <li><b>10 pièces</b> de bonus quand tu atteins ton objectif du jour (${save.goal||20} questions) : ta flamme s'allume.</li>
   <li>Une même question rapporte <b>3 pièces au plus</b>. Ensuite elle se repose <b>1 heure</b> avant de rapporter à nouveau : change de questions ou de cours, tout le reste rapporte toujours.</li>
   <li>Les calculs changent à chaque fois : ils rapportent toujours.</li>
@@ -339,10 +339,10 @@ function dessineBoutique(r){
 
 /* le petit « +1 » qui s'envole vers le compteur de pièces */
 onPieces=n=>{
- const c=$("#chipP");if(c){const b=c.querySelector("b");if(b)b.textContent=save.pieces;c.classList.remove("tinte");void c.offsetWidth;c.classList.add("tinte")}
- if(calm||!c)return;
+ const c=$("#chipP");if(!c)return;const b=c.querySelector("b");if(b)b.textContent=nbCourt(save.pieces);c.setAttribute("aria-label",save.pieces+" pièces");
+ if(!calm){c.classList.remove("tinte");void c.offsetWidth;c.classList.add("tinte")}
  const r=c.getBoundingClientRect(),p=document.createElement("span");
- p.className="plus";p.innerHTML=`+${n} ${piece}`;p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.bottom+6)+"px";
+ p.className="plus"+(calm?" calme":"");p.innerHTML=`+${n} ${piece}`;/* animations réduites : il apparaît sans bouger */p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.bottom+6)+"px";
  document.body.appendChild(p);setTimeout(()=>p.remove(),1100);
 };
 

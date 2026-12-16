@@ -59,16 +59,24 @@ const ref=(p,c=cur)=>!c?"":`<span class="ref"><img class='ico i' src='img/i-fich
 const showAfter=()=>{const a=$("#after");if(a)a.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})};
 
 /* ---------- Maîtrise : chaque question a un niveau de 0 à 3 ----------
- Juste : le niveau monte d'un cran, et la question revient plus tard (1, 3 puis 7 jours).
- Faux : retour au niveau 0, et elle revient dans « À revoir » dès aujourd'hui. */
+ Juste : le niveau monte d'un cran. Faux : retour au niveau 0.
+ « À revoir » ne garde que les questions ratées au moins une fois (save.rates) : ratée, elle y est dès
+ aujourd'hui ; réussie ensuite, elle revient vérifier 1, 3 puis 7 jours après, puis elle est acquise.
+ Une question réussie du premier coup ne passe jamais par « À revoir » (16/12/2026 : Alyssa voyait
+ revenir des questions qu'elle avait déjà réussies). */
 const ECART=[0,1,3,7];
 const lvl=k=>save.m[k]??-1;
 const pts=k=>[0,0,.5,.8,1][lvl(k)+1];
+/* les anciennes sauvegardes ne savaient pas ce qui avait été raté : on part des questions au niveau 0 */
+if(!save.rates){save.rates={};for(const k in save.m)if(save.m[k]===0)save.rates[k]=1}
 function note(k,ok){
  if(!k)return;const l=lvl(k);const n=ok?Math.min(3,Math.max(l,0)+1):0;
- save.m[k]=n;save.d[k]=today()+ECART[n];
+ save.m[k]=n;save.d[k]=today()+ECART[n];if(!ok)save.rates[k]=1;
 }
-const aRevoir=k=>k in save.m&&save.d[k]<=today()&&save.m[k]<3;
+const aRevoir=k=>!!save.rates[k]&&k in save.m&&save.d[k]<=today()&&save.m[k]<3;
+/* pourquoi une question est dans « À revoir » (écrit au-dessus d'elle pendant la révision) */
+const raisonRevoir=k=>{const m=save.m[k];if(!m)return"À corriger : ratée la dernière fois";
+ const j=today()-(save.d[k]-ECART[m]);return`Vérification : réussie ${j<=1?"hier":"il y a "+j+" jours"}`};
 
 /* ---------- Objectif du jour et flammes ----------
  La flamme du jour s'allume quand l'objectif (10, 20 ou 30 questions) est atteint.
@@ -95,7 +103,8 @@ let onGoal=null;/* rempli par l'app : la fête quand l'objectif est atteint */
 /* ---------- Les pièces ----------
  1 pièce par bonne réponse, 10 quand la flamme du jour s'allume. Elles se dépensent dans la boutique. */
 let onPieces=null;/* rempli par l'app : le petit « +1 » qui s'envole vers le compteur */
-function gagne(n){save.pieces=(save.pieces||0)+n;store();if(onPieces)onPieces(n)}
+let lotPieces=null;/* l'examen additionne ses pièces pour un seul « +N » à la fin (au lieu de 20 « +1 » empilés) */
+function gagne(n){save.pieces=(save.pieces||0)+n;store();if(lotPieces)lotPieces.n+=n;else if(onPieces)onPieces(n)}
 /* Pièces : une même question rapporte 1 pièce au plus 3 fois, puis plus rien jusqu'à 1 h après la
  première pièce (pour qu'on ne refasse pas la même question en boucle juste pour gagner). Pas de
  message : la règle est expliquée dans la boutique (« Comment gagner des pièces ? »).

@@ -417,7 +417,7 @@ let horlogeTic=null,fxTic=null;
 /* --- Le piano : un clavier d'une octave et demie, le son est fabriqué par le téléphone (Web Audio) ---
  Il joue même si les sons de l'appli sont coupés : c'est un instrument, elle le touche exprès. */
 const NOTES=[["Do",261.63],["Do#",277.18],["Ré",293.66],["Ré#",311.13],["Mi",329.63],["Fa",349.23],["Fa#",369.99],["Sol",392],["Sol#",415.3],["La",440],["La#",466.16],["Si",493.88],["Do",523.25],["Do#",554.37],["Ré",587.33],["Ré#",622.25],["Mi",659.26]];
-function note(f){
+function notePiano(f){/* ne pas l'appeler note() : ce nom est déjà pris dans base.js (la maîtrise) */
  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
   const t=AC.currentTime,g=AC.createGain();
   /* attaque rapide puis le son s'éteint doucement, comme une corde frappée */
@@ -439,7 +439,7 @@ function ouvrePiano(){
  $("#feteOk").onclick=()=>{f.classList.add("hide");f.classList.remove("clair")};
  /* au premier contact du doigt (pointerdown), pas au relâché : sinon la note arrive en retard */
  f.querySelector(".clavier").addEventListener("pointerdown",e=>{const k=e.target.closest("[data-note]");if(!k)return;e.preventDefault();
-  note(+k.dataset.note);k.classList.add("appui");setTimeout(()=>k.classList.remove("appui"),160)});
+  notePiano(+k.dataset.note);k.classList.add("appui");setTimeout(()=>k.classList.remove("appui"),160)});
 }
 
 /* l'appareil en or : un flash blanc, le bruit de l'obturateur, et on compte les photos */

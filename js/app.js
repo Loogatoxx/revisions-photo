@@ -242,12 +242,12 @@ const itemPart=x=>x.t==="ordre"?x.d[2]:x.t==="voc"?"voc":x.d[3];
 const ratesHTML=R=>R.length?`<div class="miss"><b>À revoir :</b>${R.map(x=>`<div><b>${esc(itemQ(x))}</b>${itemBon(x)?`<br>→ ${esc(itemBon(x))}`:""}${ref(itemPart(x),x.c)}</div>`).join("")}</div>`:"";
 
 /* ---------- Une série de questions (leçon, révision, méthode) ---------- */
-function serie({items,multi=false,fin}){
+function serie({items,multi=false,pourquoi=false,fin}){
  let n=0,score=0;const rates=[];
  const draw=()=>{
   if(n>=items.length)return fin(score,items.length,rates);
   const x=items[n];
-  $("#stage").innerHTML=`${head(n,items.length,score)}${multi?`<span class="tag">${esc(x.c.mat)}</span>`:""}<div id="qbox"></div><div id="after"></div>`;
+  $("#stage").innerHTML=`${head(n,items.length,score)}${multi?`<span class="tag">${esc(x.c.mat)}</span>`:""}${pourquoi?`<p class="tag raison">${raisonRevoir(x.k)}</p>`:""}<div id="qbox"></div><div id="after"></div>`;
   poser(x,$("#qbox"),(ok,html)=>{compte(ok,x.k);if(ok)score++;else rates.push(x);
    $("#after").innerHTML=`<div class="expl ${ok?"bon":"rate"}">${html}</div><button class="go" id="next">${n+1<items.length?"Suivant":"Voir le résultat"}</button>`;
    $("#next").onclick=()=>{n++;draw();window.scrollTo(0,0)};showAfter()});
@@ -293,9 +293,9 @@ function lecon(id,p){
 
 /* ---------- Révisions ---------- */
 function revoirView(){
- const D=dues(),par=COURS.map(c=>({c,n:D.filter(x=>x.c===c).length})).filter(z=>z.n);
- $("#revoir").innerHTML=`<h2 class="vt">À revoir</h2><p class="tip l">Une question ratée revient ici le jour même. Une question réussie revient plus tard (1, 3 puis 7 jours) : c'est la meilleure façon de ne pas oublier.</p>
- ${D.length?`<button class="go big2" data-rev="all"><img class='ico i' src='img/i-revoir.webp' alt=''> Réviser maintenant<small>${pl(Math.min(10,D.length),"question")} sur ${D.length}, tous cours mélangés</small></button><div class="chaps">${par.map(({c,n})=>`<button class="chap" data-rev="${c.id}" style="--col:${c.col}"><span class="th ic">${iconeCours(c)}</span><span class="ci"><small>${esc(c.mat)}</small><b>${esc(c.nom)}</b><span class="best">${pl(n,"question")} à revoir</span></span></button>`).join("")}</div>`
+ const D=dues(),par=COURS.map(c=>({c,n:D.filter(x=>x.c===c).length})).filter(z=>z.n),nErr=D.filter(x=>!save.m[x.k]).length;
+ $("#revoir").innerHTML=`<h2 class="vt">À revoir</h2><p class="tip l">Seulement les questions que tu as ratées${D.length?` : <b>${nErr} à corriger</b>, et <b>${D.length-nErr} à vérifier</b>`:""}. Une fois réussie, une question revient vérifier 1, puis 3, puis 7 jours après. Ensuite, elle est acquise.</p>
+ ${D.length?`<button class="go big2" data-rev="all"><img class='ico i' src='img/i-revoir.webp' alt=''> Réviser maintenant<small>${pl(Math.min(10,D.length),"question")} sur ${D.length}, ${nErr?"tes erreurs d'abord":"tous cours mélangés"}</small></button><div class="chaps">${par.map(({c,n})=>`<button class="chap" data-rev="${c.id}" style="--col:${c.col}"><span class="th ic">${iconeCours(c)}</span><span class="ci"><small>${esc(c.mat)}</small><b>${esc(c.nom)}</b><span class="best">${pl(n,"question")} à revoir</span></span></button>`).join("")}</div>`
  :`<div class="vide">${flammeSVG(64,flammeOn())}<p><b>Rien à revoir pour l'instant.</b></p><p class="tip">Fais une leçon : les questions ratées viendront ici.</p><button class="go" data-tab="home">Choisir une leçon</button></div>`}`;
  show("revoir");
 }
@@ -303,8 +303,9 @@ function reviser(id){
  const D=dues().filter(x=>id==="all"||x.c.id===id);if(!D.length)return revoirView();
  if(id!=="all")cur=byId(id);
  playShell("Révision","revoir");
- const items=shuf(D).slice(0,10).map(x=>x.t==="voc"?{...x,mode:"sens"}:x);
- serie({items,multi:id==="all",fin:(s,t,R)=>finStd(s,t,R,{again:()=>reviser(id),retour:"revoir"})});
+ /* les erreurs d'abord, puis les vérifications */
+ const items=[...shuf(D.filter(x=>!save.m[x.k])),...shuf(D.filter(x=>save.m[x.k]))].slice(0,10).map(x=>x.t==="voc"?{...x,mode:"sens"}:x);
+ serie({items,multi:id==="all",pourquoi:true,fin:(s,t,R)=>finStd(s,t,R,{again:()=>reviser(id),retour:"revoir"})});
 }
 function revCours(id){
  cur=byId(id);playShell("Révision du cours","cours");
@@ -383,16 +384,17 @@ function jeuVF(mode){
 
 /* Associer : 6 paires à relier */
 function jeuMatch(all){
- const ps=shuf(all).slice(0,6);let sel=null,done=0,errs=0;
+ const ps=shuf(all).slice(0,6),rateM=new Set();let sel=null,done=0,errs=0;
+ const cleVoc=p=>all===cur.vocab?`${cur.id}:w:${cur.vocab.indexOf(p)}`:null;/* un mot trouvé sans erreur compte comme réussi */
  const L=shuf(ps.map((p,i)=>({t:p[0],i}))),R=shuf(ps.map((p,i)=>({t:p[1],i})));
  $("#stage").innerHTML=`<p class="tip" style="margin-top:0">Touche un mot, puis ce qui va avec. Erreurs : <b id="er">0</b></p><div class="match"><div class="col">${L.map(x=>`<button class="tile" data-s="L" data-i="${x.i}">${esc(x.t)}</button>`).join("")}</div><div class="col">${R.map(x=>`<button class="tile" data-s="R" data-i="${x.i}">${esc(x.t)}</button>`).join("")}</div></div><div id="after"></div>`;
  $$(".tile").forEach(b=>b.onclick=()=>{
   if(b.classList.contains("done"))return;
   if(!sel||sel.dataset.s===b.dataset.s){if(sel)sel.classList.remove("sel");sel=b;b.classList.add("sel");if(cur.vocab&&b.dataset.s==="L"&&voixOK()&&all===cur.vocab)parle(b.textContent);return}
-  if(sel.dataset.i===b.dataset.i){sel.classList.remove("sel");sel.classList.add("done");b.classList.add("done");done++;sel=null;compte(true,null,false,"m:"+cur.id+":"+b.textContent);
+  if(sel.dataset.i===b.dataset.i){const ip=+b.dataset.i;sel.classList.remove("sel");sel.classList.add("done");b.classList.add("done");done++;sel=null;compte(true,rateM.has(ip)?null:cleVoc(ps[ip]),false,"m:"+cur.id+":"+ps[ip][0]);
    if(done===ps.length){const k="match_"+cur.id+(all===cur.vocab?"_voc":""),rec=save[k]==null||errs<save[k];if(rec){save[k]=errs;store()}son("fin");
     $("#after").innerHTML=`<div class="end"><div class="big pop">${errs===0?"Parfait !":pl(errs,"erreur")}</div>${rec?"<p><b>Nouveau record !</b></p>":`<p class="tip">Ton record : ${pl(save[k],"erreur")}</p>`}${objectifMini()}<button class="go" id="again">Rejouer (d'autres mots)</button><button class="go alt" data-go="cours">Retour au cours</button></div>`;$("#again").onclick=()=>jeuMatch(all);showAfter()}}
-  else{errs++;compte(false);$("#er").textContent=errs;const a=sel;[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad","sel"),400)});sel=null}
+  else{errs++;rateM.add(+(sel.dataset.s==="L"?sel:b).dataset.i);compte(false);$("#er").textContent=errs;const a=sel;[a,b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad","sel"),400)});sel=null}
  });
 }
 
@@ -407,7 +409,8 @@ function jeuCartes(list,voix=false){
   $("#stage").innerHTML=`<div class="top3"><span>Carte ${i+1}/${deck.length}</span><span>${again.length} à revoir</span></div><div class="prog"><i style="width:${i/deck.length*100}%"></i></div><div class="flip"><div class="fc" id="fc" role="button" tabindex="0" aria-label="Retourner la carte"><div class="f">${esc(k[0])}${voix&&voixOK()?`<button class="say" id="sayc" aria-label="Écouter"><img class='ico i' src='img/i-son.webp' alt=''></button>`:""}</div><div class="b">${k[3]?(schema(k[3])?schema(k[3])():""):""}<span>${esc(k[1])}</span>${ref(k[2])}</div></div></div><p class="tip">Touche la carte pour la retourner</p><div class="two"><button class="go alt" id="no">À revoir</button><button class="go" id="yes" style="background:var(--ok)">Je savais <img class='ico i' src='img/i-coche.webp' alt=''></button></div>`;
   const fc=$("#fc");fc.onclick=()=>{fc.classList.toggle("on");son("tap")};fc.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();fc.classList.toggle("on")}};
   if(voix&&$("#sayc")){$("#sayc").onclick=e=>{e.stopPropagation();parle(k[0])};setTimeout(()=>parle(k[0]),200)}
-  const cle="c:"+cur.id+":"+(Array.isArray(k)?k[0]:k);$("#yes").onclick=()=>{compte(true,null,false,cle);i++;draw()};$("#no").onclick=()=>{compte(false);again.push(k);i++;draw()};
+  const cle="c:"+cur.id+":"+(Array.isArray(k)?k[0]:k),iv=k[2]==="voc"?cur.vocab.findIndex(v=>v[0]===k[0]):-1,kv=iv<0?null:`${cur.id}:w:${iv}`;
+  $("#yes").onclick=()=>{compte(true,kv,false,cle);i++;draw()};$("#no").onclick=()=>{compte(false,kv);again.push(k);i++;draw()};
  };
  draw();
 }
@@ -473,12 +476,12 @@ function examen(scope){
    const r=per.get(x.c);r.tot++;if(ok){r.ok++;sur20++}else errs.push({x,tienne,bon,ex,part});
   }
   /* les 20 réponses comptent pour l'objectif du jour (sans 20 sons d'un coup) ; seules les bonnes rapportent une pièce */
-  for(const[ok,cle]of gains)compte(ok,null,true,cle);
+  lotPieces={n:0};for(const[ok,cle]of gains)compte(ok,null,true,cle);const gainEx=lotPieces.n;lotPieces=null;if(gainEx&&onPieces)onPieces(gainEx);
   const k="ex_"+scope,rec=save[k]==null||sur20>save[k];if(rec){save[k]=sur20;store()}
   son("fin");vibre("fin");
   const msg=sur20>=16?"Excellent, tu es prête !":sur20>=12?"Très bien, encore quelques points à revoir.":sur20>=10?"C'est la moyenne : regarde tes erreurs, elles te disent quoi relire.":"Pas grave : chaque erreur ci-dessous te dit exactement quoi relire dans ta fiche.";
   const q=x=>x.t==="calc"?x.q.q:x.t==="voc"?"Que veut dire « "+x.d[0]+" » ?":x.t==="trous"?x.d[0].replace("___","…"):x.d[0];
-  $("#stage").innerHTML=`<div class="end"><div class="big pop">${sur20}/20</div><p><b>${msg}</b></p><p class="tip">Temps : ${duree}${rec?" · Nouveau record !":" · Meilleure note : "+save[k]+"/20"}</p>
+  $("#stage").innerHTML=`<div class="end"><div class="big pop">${sur20}/20</div><p><b>${msg}</b></p><p class="tip">Temps : ${duree}${rec?" · Nouveau record !":" · Meilleure note : "+save[k]+"/20"}${gainEx?` · +${pl(gainEx,"pièce")}`:""}</p>
    ${seul?"":`<div class="chb">${[...per].filter(([,r])=>r.tot).map(([c,r])=>`<div class="row"><span><span>${esc(c.mat)}</span><span>${r.ok}/${r.tot}</span></span><div class="bar2"><i style="width:${r.ok/r.tot*100}%;background:${c.col}"></i></div></div>`).join("")}</div>`}
    ${objectifMini()}
    ${errs.length?`<div class="miss"><b>La correction de tes erreurs :</b>${errs.map(e=>`<div><b>${esc(q(e.x))}</b><br><span class="yours">Ta réponse : ${esc(e.tienne)}</span><br><span class="good">Bonne réponse : ${esc(e.bon)}</span><br>${esc(e.ex)}${ref(e.part,e.x.c)}</div>`).join("")}</div>`:"<p>Aucune erreur, bravo !</p>"}

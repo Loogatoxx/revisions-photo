@@ -139,7 +139,7 @@ function runCx(k){
  clearInterval(tick);$("#quit").dataset.go="hub";
  $("#playTitle").textContent=k==="memo"?"Mémo des formules":CX.find(x=>x[0]===k)[1];
  ({pas,ordre:ordreCalc,memo,formule:()=>qcm("formule",formuleItems()),crans:()=>qcm("crans",cransItems()),resultat:()=>qcm("resultat",resultatItems()),erreur:()=>qcm("erreur",erreurItems()),
-   logique:()=>qcm("logique",logiqueItems()),unites:()=>qcm("unites",unitesItems()),envers:()=>serie("envers",ENV,5),libre:()=>serie("libre",GEN,6)})[k]();
+   logique:()=>qcm("logique",logiqueItems()),unites:()=>qcm("unites",unitesItems()),envers:()=>serieCalc("envers",ENV,5),libre:()=>serieCalc("libre",GEN,6)})[k]();
  window.scrollTo(0,0);
 }
 const head=(n,t,s)=>`<div class="top3"><span>${n+1}/${t}</span><span>${s} <img class='ico i' src='img/i-coche.webp' alt=''></span></div><div class="prog"><i style="width:${n/t*100}%"></i></div>`;
@@ -266,7 +266,7 @@ function memo(){
 }
 
 /* Jeux « Calcul libre » et « À l'envers » : on tape le résultat, avec indice et calculatrice */
-function serie(key,gens,tot){
+function serieCalc(key,gens,tot){/* pas serie() : ce nom est celui des séries de questions (app.js) */
  let n=0,score=0;const order=shuf(gens),miss=[];
  const draw=()=>{
   if(n>=tot)return fin(key,score,tot,miss);
@@ -285,7 +285,7 @@ function serie(key,gens,tot){
  };
  draw();
 }
-const calc=()=>serie("libre",GEN,6);
+const calc=()=>serieCalc("libre",GEN,6);
 
 /* Jeu « À l'envers » : on connaît le résultat, on retrouve la donnée (mêmes formules, prises dans l'autre sens) */
 const ENV=[
