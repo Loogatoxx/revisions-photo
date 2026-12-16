@@ -83,6 +83,10 @@ const DEF={motif:"pastilles",bandeau:"cyan",fond:"creme"};
  une fois par tournée (une dizaine de jours), sans revenir deux jours de suite dans une tournée.
  Les rares ne sont dans la liste qu'une tournée sur deux. Même tirage sur tous les appareils. */
 const PRIX_JOUR={jour:45,rare:90};
+/* un sticker rare (holographique) ne s'achète qu'une fois par passage dans la boutique du jour :
+ save.rares garde, pour chacun, le jour du dernier achat. Pour un 2ᵉ exemplaire, il faut attendre qu'il revienne. */
+const estRare=k=>STICKERS.find(s=>s[0]===k)?.[2]==="rare";
+const rarePris=k=>(save.rares||{})[k]===dayStr();
 const DEBUT_TOURNEES=dayNum("2026-12-15");
 function hasard(g){return()=>{g|=0;g=g+0x6D2B79F5|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}/* nombres « au hasard » mais toujours les mêmes pour une graine */
 function listeJour(c){
@@ -314,16 +318,16 @@ function dessineBoutique(r){
   <li>Les calculs changent à chaque fois : ils rapportent toujours.</li>
   <li>Une erreur ne coûte rien : tu ne perds jamais de pièces en répondant.</li>
   <li>Un <b>gel</b> gratuit t'attend chaque semaine (2 au plus en réserve).</li>
-  <li>La <b>boutique du jour</b> change à minuit : 3 exclusivités, qui reviennent de temps en temps. Les stickers <b>rares</b> sont holographiques et plus difficiles à croiser.</li>
+  <li>La <b>boutique du jour</b> change à minuit : 3 exclusivités, qui reviennent de temps en temps. Les stickers <b>rares</b> sont holographiques et plus difficiles à croiser : un seul exemplaire à chaque passage, il faut attendre qu'ils reviennent pour un 2ᵉ.</li>
   <li>Pour <b>Ma salle</b>, tes pièces achètent ici la vitrine de tes trophées, des coffres d'objets de déco, et de la place en plus (Agrandir ma salle).</li>
   <li>Les <b>paliers de flamme</b> (3, 7, 14, 21, 30, 50 et 100 jours d'affilée) t'offrent des cadeaux qu'on ne peut pas acheter.</li>
   <li>Ce que tu achètes reste à toi. Seuls les stickers se paient à chaque exemplaire ; un sticker retiré va dans ta réserve et se recolle gratuitement.</li>
 </ul>`)}
  <div class="mhl"><h3 class="mh">La boutique du jour</h3>${infoBtn("jourb")}<span class="chrono-jour"><img class='ico i' src='img/i-chrono.webp' alt=''> ${finDuJour()}</span></div>
- ${bulle("jourb",`Trois exclusivités, rien qu'aujourd'hui. Nouveaux articles dans <b>${finDuJour()}</b>. Elles reviendront… mais pas tout de suite ! Les stickers <b>rares</b>, holographiques, sont encore plus difficiles à croiser.`)}
+ ${bulle("jourb",`Trois exclusivités, rien qu'aujourd'hui. Nouveaux articles dans <b>${finDuJour()}</b>. Elles reviendront… mais pas tout de suite ! Les stickers <b>rares</b>, holographiques, sont encore plus difficiles à croiser : un seul exemplaire à chaque passage.`)}
  <div class="jour">${articlesDuJour().map(a=>{
   if(a.type==="sticker"){const nb=save.deco.filter(t=>t.k===a.k).length+(save.reserve[a.k]||0);
-   return`<div class="jcarte${a.rare?" rare":""}">${a.rare?`<span class="pastille-rare">Rare</span>`:""}<img src="img/st-${a.k}.webp" alt=""><b>${a.nom}</b><small>${nb?`tu en as ${nb}`:"sticker"}</small><button class="go mini" data-achat="sticker|${a.k}|${a.prix}"${save.pieces<a.prix?" disabled":""}>${piece} ${a.prix}</button></div>`}
+   return`<div class="jcarte${a.rare?" rare":""}">${a.rare?`<span class="pastille-rare">Rare</span>`:""}<img src="img/st-${a.k}.webp" alt=""><b>${a.nom}</b><small>${nb?`tu en as ${nb}`:"sticker"}</small>${a.rare&&rarePris(a.k)?`<span class="etat">Acheté</span>`:`<button class="go mini" data-achat="sticker|${a.k}|${a.prix}"${save.pieces<a.prix?" disabled":""}>${piece} ${a.prix}</button>`}</div>`}
   const a_moi=aMoi(a.type,a.k,a.prix),choisi=(save.style[a.type]||DEF[a.type])===a.k;
   return`<div class="jcarte">${a_moi?`<span class="apercu ${a.type}" data-${a.type}="${a.k}"></span>`:`<button class="apercu ${a.type} essayable" data-${a.type}="${a.k}" data-essai="${a.type}|${a.k}|${a.prix}|${esc(a.nom)}" aria-label="Essayer ${esc(a.nom)}"><i>Essayer</i></button>`}<b>${a.nom}</b><small>${a.type==="motif"?"motif":"bandeau"}</small>${choisi?`<span class="etat on">Choisi</span>`:a_moi?`<button class="go alt mini" data-style="${a.type}|${a.k}">Choisir</button>`:`<button class="go mini" data-achat="${a.type}|${a.k}|${a.prix}"${save.pieces<a.prix?" disabled":""}>${piece} ${a.prix}</button>`}</div>`}).join("")}</div>
  <button class="palierbtn" data-paliers>${imgPalier(prochain()||PALIERS[PALIERS.length-1])}<span><b>Les paliers de flamme</b><small>${prochain()?`Prochain cadeau dans ${pl(prochain()[0]-record(),"jour")} : ${prochain()[3]}`:"Tout est débloqué, bravo !"}</small></span><i aria-hidden="true">›</i></button>
@@ -355,9 +359,10 @@ document.addEventListener("click",e=>{
   if(save.pieces<px||!debloque(type,k))return;
   const ex=type==="sticker"?STICKERS.find(s=>s[0]===k)?.[2]:[...MOTIFS,...BANDEAUX].find(m=>m[0]===k&&m[4]);/* exclusivité : seulement le jour où elle est en boutique */
   if(ex&&!duJour(type,k)){toast("Cet article n'est plus dans la boutique du jour. Il reviendra !");return}
+  if(type==="sticker"&&estRare(k)&&rarePris(k)){toast("Tu as déjà ton exemplaire de ce sticker rare. Pour un 2ᵉ, attends qu'il revienne dans la boutique du jour !");return}
   if(type==="sticker"&&save.deco.length>=20){toast("20 stickers au maximum sur le fond : retire-en un d'abord.");return}
   if(type==="gel"){if(save.streak.gels>=2)return;save.streak.gels++;}
-  else if(type==="sticker"){save.pieces-=px;store();son("ok");vibre("ok");decorer(k);msgDeco("Acheté ! Fais-le glisser où tu veux.");return}
+  else if(type==="sticker"){save.pieces-=px;if(estRare(k))save.rares={...save.rares,[k]:dayStr()};store();son("ok");vibre("ok");decorer(k);msgDeco("Acheté ! Fais-le glisser où tu veux.");return}
   else{save.achats[type+":"+k]=1;save.style[type]=k;}
   if(essai){essai=null;document.getElementById("essai")?.remove()}
   save.pieces-=px;store();son("ok");vibre("ok");appliqueStyle();boutique(rayon);
