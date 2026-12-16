@@ -315,7 +315,7 @@ function dessineBoutique(r){
   <li>Une erreur ne coûte rien : tu ne perds jamais de pièces en répondant.</li>
   <li>Un <b>gel</b> gratuit t'attend chaque semaine (2 au plus en réserve).</li>
   <li>La <b>boutique du jour</b> change à minuit : 3 exclusivités, qui reviennent de temps en temps. Les stickers <b>rares</b> sont holographiques et plus difficiles à croiser.</li>
-  <li>Dans <b>Ma salle</b>, tes pièces achètent la vitrine de tes trophées, des coffres d'objets de déco, et de la place en plus (Agrandir ma salle).</li>
+  <li>Pour <b>Ma salle</b>, tes pièces achètent ici la vitrine de tes trophées, des coffres d'objets de déco, et de la place en plus (Agrandir ma salle).</li>
   <li>Les <b>paliers de flamme</b> (3, 7, 14, 21, 30, 50 et 100 jours d'affilée) t'offrent des cadeaux qu'on ne peut pas acheter.</li>
   <li>Ce que tu achètes reste à toi. Seuls les stickers se paient à chaque exemplaire ; un sticker retiré va dans ta réserve et se recolle gratuitement.</li>
 </ul>`)}
@@ -329,7 +329,7 @@ function dessineBoutique(r){
  <button class="palierbtn" data-paliers>${imgPalier(prochain()||PALIERS[PALIERS.length-1])}<span><b>Les paliers de flamme</b><small>${prochain()?`Prochain cadeau dans ${pl(prochain()[0]-record(),"jour")} : ${prochain()[3]}`:"Tout est débloqué, bravo !"}</small></span><i aria-hidden="true">›</i></button>
  <button class="palierbtn invbtn" data-rayon="inventaire"><span class="pimg"><img src="img/i-inventaire.webp" alt=""></span><span><b>Mon inventaire</b><small>Tout ce qui est à toi, à choisir en un toucher</small></span><i aria-hidden="true">›</i></button>
  <button class="palierbtn coffrebtn" data-sal="coffres"><span class="pimg"><img src="img/c-bois-ferme.webp" alt=""></span><span><b>Les coffres de ta salle</b><small>Des objets pour décorer ta salle des trophées</small></span><i aria-hidden="true">›</i></button>
- ${carteAgrandir()}
+ ${carteVitrine()}${carteAgrandir()}
  <div class="rayons">${Object.entries(RAYONS).map(([k,[t,img,sous]])=>`<button class="rayon" data-rayon="${k}"><span class="rimg">${img()}</span><b>${t}</b><small>${sous()}</small></button>`).join("")}</div>`;
 }
 

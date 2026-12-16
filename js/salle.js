@@ -220,7 +220,7 @@ function verifTrophees(){
  const neufs=TROPHEES.filter(t=>!save.trophees[t.id]&&t.val()>=t.max);
  if(!neufs.length){verifSpeciaux();return}
  neufs.forEach(t=>save.trophees[t.id]=dayStr());store();
- toast(`<span class="ttroph"><img src="${imgTrophee(neufs[0])}" alt=""><span>${neufs.length>1?`<b>${neufs.length} trophées débloqués !</b> ${neufs.map(t=>esc(t.nom)).join(", ")}`:`Trophée débloqué : <b>${esc(neufs[0].nom)}</b>`}${save.achats.vitrine?"":"<br><small>Achète la vitrine de ta salle pour l'exposer.</small>"}</span></span>`);
+ toast(`<span class="ttroph"><img src="${imgTrophee(neufs[0])}" alt=""><span>${neufs.length>1?`<b>${neufs.length} trophées débloqués !</b> ${neufs.map(t=>esc(t.nom)).join(", ")}`:`Trophée débloqué : <b>${esc(neufs[0].nom)}</b>`}${save.achats.vitrine?"":"<br><small>Achète la vitrine dans la Boutique pour l'exposer.</small>"}</span></span>`);
  verifSpeciaux(4300);   /* après le message du trophée, pour ne pas l'écraser */
  if(vue==="salle")salle(sousSalle);
 }
@@ -386,7 +386,7 @@ function dessineMonde(){
  const mf=murDe("fond"),mm=murDe("motif");
  m.innerHTML=`<div class="v-mur${mm==="salle"?" pois":""}" style="background-color:${MUR_COULEURS[mf]||MUR_COULEURS.salle}">${mm!=="salle"&&mm!=="aucun"?`<i class="v-motif apercu motif" data-motif="${mm}"></i>`:""}${stk}</div><div class="v-sol">${lames}</div>${decor}
   ${vit?`<div class="vitrine" data-sal="trophees" style="left:${X(vt.x)}%;bottom:${100-vt.y}%;height:${vt.h}%;z-index:${vt.y}"><img src="img/salle-vitrine.webp" alt="Vitrine">${trophs}</div>`
-   :`<button class="vitrine vide" data-vitrine style="left:${X(vt.x)}%;bottom:${100-vt.y}%;height:${vt.h}%;z-index:${vt.y}"><span><b>Vitrine</b><small><img class="ico i" src="img/i-piece.webp" alt=""> ${vt.prix}</small></span></button>`}
+   :""}
   ${places}${htmlCompagnons(fin)}<div class="v-lumiere"></div>`;
  placeCompagnons();
 }
@@ -407,7 +407,7 @@ function agrandir(){
  const suiv=PARTIES[taille()];if(!suiv)return;
  if(save.pieces<suiv.prix)return toast(`Il te manque ${suiv.prix-save.pieces} pièces pour agrandir ta salle.`);
  save.pieces-=suiv.prix;save.salleTaille=taille()+1;save.salleX=1;store();majTop();son("fin");vibre("fin");
- if(typeof boutique==="function"&&$("#boutique.on"))boutique();
+ if(typeof boutique==="function"&&vue==="boutique")boutique(rayon);   /* la carte se met à jour sur place */
  toast(`Ta salle s'agrandit ! Va voir ce qui t'attend au bout de <b>Ma salle</b>.`);
 }
 /* l'horloge digitale : l'heure du téléphone, les deux points clignotent */
@@ -514,7 +514,7 @@ function obstacles(){
  const fin=PARTIES[taille()-1].fin,vt=VITRINE;
  const obs=PLACES.filter(p=>p.place==="sol"&&p.x<fin&&objet(save.salle[p.id])).map(p=>{const o=objet(save.salle[p.id]);
   return{g:p.x-p.w/2,d:p.x+p.w/2,h:p.y-o[4],b:p.y}});
- obs.push({g:vt.x-vt.h*.27,d:vt.x+vt.h*.27,h:vt.y-vt.h,b:vt.y});            /* la vitrine (ou sa place vide) */
+ if(save.achats.vitrine)obs.push({g:vt.x-vt.h*.27,d:vt.x+vt.h*.27,h:vt.y-vt.h,b:vt.y});   /* la vitrine */
  DECOR.filter(d=>d.l&&d.x<fin).forEach(d=>obs.push({g:d.x-d.l/2,d:d.x+d.l/2,h:d.y-d.h,b:d.y}));   /* la porte, la console */
  return obs;
 }
@@ -619,7 +619,7 @@ function trophesVue(){
  const L=[...TROPHEES].sort((a,b)=>(!!save.trophees[b.id])-(!!save.trophees[a.id]));
  $("#salle").innerHTML=`${barreSalle("Mes trophées")}
  <div class="today">${`<img class="mhead" src="img/t-flamme100.webp" alt="">`}<div><small>Trophées</small><b>${n} sur ${TROPHEES.length}</b><span class="mbar"><i style="width:${n/TROPHEES.length*100}%"></i></span></div>${infoBtn("trophees")}</div>
- ${bulle("trophees","Les trophées se gagnent en révisant : une médaille d'or dans un cours, du temps passé à répondre, des examens blancs réussis, ta flamme. Ils se rangent tout seuls dans la vitrine de ta salle, une fois qu'elle est achetée. Le temps compte seulement quand tu réponds : une pause de plus d'une minute ne compte pas.")}
+ ${bulle("trophees","Les trophées se gagnent en révisant : une médaille d'or dans un cours, du temps passé à répondre, des examens blancs réussis, ta flamme. Ils se rangent tout seuls dans la vitrine de ta salle, une fois qu'elle est achetée (dans la Boutique). Le temps compte seulement quand tu réponds : une pause de plus d'une minute ne compte pas.")}
  <h3 class="mh">Objets uniques</h3>
  <div class="trophs">${SPECIAUX.map(x=>{const o=objet(x.k),a=aObjet(x.k);
   return`<div class="troph spec${a?" ok":""}"><img class="${a?"":"verrou"}" src="${imgObjet(x.k)}" alt=""><div><b>${esc(o[1])} <span class="rar r-unique">Unique</span></b><small>${esc(x.quoi)}</small>${a?`<em>Gagné le ${dateFr(save.objets[x.k])}</em>`:`<span class="mbar"><i style="width:${Math.min(1,n/x.n)*100}%"></i></span><em>${Math.min(n,x.n)} / ${x.n} trophées</em>`}</div></div>`}).join("")}</div>
@@ -628,6 +628,18 @@ function trophesVue(){
   return`<div class="troph${ok?" ok":""}"><img src="${imgTrophee(t)}" alt=""><div><b>${esc(t.nom)}</b><small>${esc(t.quoi)}</small>${ok?`<em>Débloqué le ${dateFr(ok)}</em>`:`<span class="mbar"><i style="width:${v/t.max*100}%"></i></span><em>${t.txt(v)}</em>`}</div></div>`}).join("")}</div>`;
 }
 /* le bouton « Mes trophées » de l'écran Progrès */
+/* la vitrine des trophées s'achète dans la Boutique (pas dans la salle) ; la carte disparaît une fois achetée */
+function carteVitrine(){
+ if(save.achats.vitrine)return"";
+ return`<div class="palierbtn agrandbtn vitrinebtn"><span class="pimg"><img src="img/salle-vitrine.webp" alt=""></span><span><b>La vitrine des trophées</b><small>Elle s'installe dans ta salle, et tes trophées s'y rangent tout seuls.</small></span><button class="go mini" data-vitrine${save.pieces<VITRINE.prix?" disabled":""}><img class="ico i" src="img/i-piece.webp" alt=""> ${VITRINE.prix}</button></div>`;
+}
+function achatVitrine(){
+ if(save.achats.vitrine)return;
+ if(save.pieces<VITRINE.prix)return toast(`La vitrine coûte ${VITRINE.prix} pièces : il t'en manque ${VITRINE.prix-save.pieces}.`);
+ save.pieces-=VITRINE.prix;save.achats.vitrine=1;store();majTop();son("fin");vibre("fin");
+ if(typeof boutique==="function"&&vue==="boutique")boutique(rayon);   /* la carte se met à jour sur place */
+ toast(`Ta vitrine est installée dans <b>Ma salle</b> : ${Object.keys(save.trophees).length?"tes trophées y sont rangés !":"tes trophées viendront s'y ranger."}`);
+}
 function carteAgrandir(){
  const suiv=PARTIES[taille()];if(!suiv)return"";
  const n=PLACES.filter(p=>p.x>=PARTIES[taille()-1].fin&&p.x<suiv.fin).length;
@@ -805,11 +817,7 @@ document.addEventListener("click",e=>{
   pl.classList.remove("boing");void pl.offsetWidth;pl.classList.add("boing");vibre("tap");
   bulleVisite(`<b>${esc(o[1])}</b> · ${RAR[o[3]]}`,1800,"nom");return}
  const ou=T.closest("[data-ouvrir]");if(ou&&!ou.disabled){ouvrir(ou.dataset.ouvrir);return}
- if(T.closest("[data-vitrine]")){
-  if(save.pieces<VITRINE.prix)return toast(`La vitrine coûte ${VITRINE.prix} pièces : il t'en manque ${VITRINE.prix-save.pieces}.`);
-  save.pieces-=VITRINE.prix;save.achats.vitrine=1;store();majTop();son("fin");vibre("fin");salle(null);
-  toast(Object.keys(save.trophees).length?"Ta vitrine est installée : tes trophées y sont rangés !":"Ta vitrine est installée : tes trophées viendront s'y ranger.");
- }
+ if(T.closest("[data-vitrine]")){achatVitrine();return}
 });
 /* au lancement : après le message des paliers (affiché à 1,5 s pendant 4 s), pour ne pas l'écraser */
 setTimeout(verifTrophees,6000);
