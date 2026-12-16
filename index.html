@@ -744,14 +744,13 @@ button.apercu.essayable:focus{outline:none}
 .mhl{display:flex;align-items:center;gap:8px;margin:18px 0 6px}
 .mhl h3.mh{margin:0}
 .chrono-jour{margin-left:auto;font-size:.85rem;font-weight:800;color:var(--soft);white-space:nowrap}
-.bulle{margin:2px 0 12px;padding:10px 13px;border:2.5px solid var(--trait);border-radius:16px;background:color-mix(in srgb,#3b8fe5 13%,var(--papier));font-size:.92rem;line-height:1.4;box-shadow:0 3px 0 var(--trait);animation:bulleIn .16s ease-out}
+.bulle{margin:14px 0 16px;padding:10px 13px;border:2.5px solid var(--trait);border-radius:16px;background:color-mix(in srgb,#3b8fe5 13%,var(--papier));font-size:.92rem;line-height:1.4;box-shadow:0 3px 0 var(--trait);animation:bulleIn .16s ease-out}
 .bulle[hidden]{display:none}
 .bulle ul{margin:0;padding-left:18px;display:grid;gap:6px}
 @keyframes bulleIn{from{opacity:0;transform:translateY(-4px)}}
 .bourse,.today{position:relative}
 .bourse>.info{margin-left:auto;align-self:flex-start}
 .today>.info{margin-left:auto;align-self:flex-start}
-.today+.bulle{margin-top:8px}
 
 /* ---------- Boutique : tuiles des rayons ---------- */
 .rayons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
@@ -776,6 +775,13 @@ button.apercu.essayable:focus{outline:none}
 .inv.st .pastille{padding:8px 4px 6px;border:2.5px solid var(--trait);border-radius:16px;background:var(--papier);box-shadow:0 3px 0 var(--trait)}
 .inv.st img{width:56px;height:56px;object-fit:contain}
 .inv.st button.pastille small{color:var(--m,#e6007e);font-weight:800}
+
+/* Règle de mise en page : deux encadrés ne se touchent jamais. Au moins 12 px d'air entre eux,
+ en plus de leur ombre (4 px). Les bulles « i » s'ouvrent entre deux encadrés : elles prennent leur
+ propre marge au-dessus et en dessous. */
+.bar{margin-bottom:16px}   /* le bouton retour ne touche pas le premier encadré */
+.set{margin-top:12px}
+.mrow2+.mrow2{margin-top:12px}
 
 </style>
 </head>
@@ -803,21 +809,21 @@ button.apercu.essayable:focus{outline:none}
 <div id="toast" class="hide" role="status"></div>
 <div id="fete" class="hide" role="dialog" aria-live="polite"></div>
 <script>const ILLUS=["angle", "chaine", "chroma", "cht_bascule", "cht_chambre", "cht_decentre", "cht_facade", "couches", "diag", "diaph", "dist", "filmc", "filtres", "focale", "gauss", "latente", "macro", "masque", "negatif", "negc", "pdc", "ph", "pix", "pixel", "raid0", "raid1", "raid5", "rle", "science", "sens1", "sens2", "serveur", "spher", "trame"],VOIX={"acquaintances":"acquaintances","to add":"to-add","to advise / advice":"to-advise-advice","again":"again","against":"against","almost / nearly":"almost-nearly","to apologize":"to-apologize","an apprentice":"an-apprentice","an apprenticeship":"an-apprenticeship","around":"around","at ankle level":"at-ankle-level","average / regular":"average-regular","to awake / awoke / awoken":"to-awake-awoke-awoken","away":"away","background":"background","bangs":"bangs","to be broke":"to-be-broke","a bear":"a-bear","to bear":"to-bear","to become / became / become":"to-become-became-become","a beer":"a-beer","a billion":"a-billion","a boss":"a-boss","both (the two)":"both-the-two","to comfort":"to-comfort","a company":"a-company","to complain (about)":"to-complain-about","connections":"connections","crop":"crop","currently":"currently","customer":"customer","deadly / lethal":"deadly-lethal","to deal with / to tackle":"to-deal-with-to-tackle","delicious / tasty / savoury":"delicious-tasty-savoury","to denounce":"to-denounce","to disagree (with)":"to-disagree-with","dominant":"dominant","dot / point":"dot-point","drawbacks":"drawbacks","dust":"dust","to earn money":"to-earn-money","editing":"editing","elbow":"elbow","to enlarge":"to-enlarge","exhausted":"exhausted","to exhibit":"to-exhibit","exhibition":"exhibition","exploited":"exploited","extravert / outgoing":"extravert-outgoing","to fancy / to enjoy / to love":"to-fancy-to-enjoy-to-love","to feel / felt / felt":"to-feel-felt-felt","figures":"figures","fitting room":"fitting-room","flawless skin":"flawless-skin","for":"for","forbidden":"forbidden","foreground":"foreground","former":"former","the frame":"the-frame","full-black outfit":"full-black-outfit","furthermore / moreover / additionally / in addition":"furthermore-moreover-additionally-in-addition","glamorous":"glamorous","graduates":"graduates","growing / increasing":"growing-increasing","gun / pistol":"gun-pistol","harmful":"harmful","hence / therefore / thus / so":"hence-therefore-thus-so","to hide / hiding":"to-hide-hiding","high heels":"high-heels","higher":"higher","to hold / held / held":"to-hold-held-held","however / nonetheless":"however-nonetheless","in order to":"in-order-to","to increase":"to-increase","an increase (of)":"an-increase-of","increasingly":"increasingly","indeed":"indeed","insomnia":"insomnia","an intern":"an-intern","an internship":"an-internship","introvert":"introvert","the issue":"the-issue","known / unknown":"known-unknown","to lack sleep":"to-lack-sleep","large (faux ami !)":"large-faux-ami","leather":"leather","the length":"the-length","to lie down":"to-lie-down","lips":"lips","the lower (working) class":"the-lower-working-class","make-up":"make-up","a manager":"a-manager","menacing":"menacing","the middle class":"the-middle-class","middle ground":"middle-ground","the neck":"the-neck","network":"network","newborn photography":"newborn-photography","to notice / to spot":"to-notice-to-spot","objectified":"objectified","on your belly":"on-your-belly","only":"only","outfit":"outfit","overbooked":"overbooked","overpaid / underpaid":"overpaid-underpaid","overstimulated":"overstimulated","overwhelmed":"overwhelmed","packshot":"packshot","paws":"paws","percentages":"percentages","photo printing":"photo-printing","to post / to put":"to-post-to-put","privileged":"privileged","reframing":"reframing","resilience":"resilience","to resize":"to-resize","to rest on your elbow":"to-rest-on-your-elbow","salary / wage":"salary-wage","selecting":"selecting","sexualised":"sexualised","to share / shared":"to-share-shared","shelter":"shelter","shiny":"shiny","to shout / to yell":"to-shout-to-yell","shy / timid":"shy-timid","since":"since","the social classes":"the-social-classes","something else":"something-else","sophisticated":"sophisticated","to state":"to-state","a statement":"a-statement","to stay at (place) / in (town)":"to-stay-at-place-in-town","stockings":"stockings","straighten your hair":"straighten-your-hair","such as":"such-as","a tail":"a-tail","to take / took / taken":"to-take-took-taken","a threat":"a-threat","to threaten":"to-threaten","tight dress":"tight-dress","tired":"tired","travel photography":"travel-photography","trying":"trying","unfair":"unfair","unpaid":"unpaid","unprecedented":"unprecedented","unrelated":"unrelated","the upper class":"the-upper-class","vegetables":"vegetables","to wake (up) / woke / woken":"to-wake-up-woke-woken","to warn":"to-warn","wealthy":"wealthy","weight":"weight","well":"well","whereas / while":"whereas-while","wide":"wide","to widen":"to-widen","the width":"the-width","with / without":"with-without","a workplace (WP)":"a-workplace-wp","yet (not yet)":"yet-not-yet","an apple":"an-apple","an artist":"an-artist","entitled":"entitled","extreme close-up":"extreme-close-up","loading":"loading","should":"should","to be taken from":"to-be-taken-from","a spot":"a-spot"},ANIMS=["cht_bascule", "cht_decentre", "diaph", "latente", "macro", "pdc", "raid5", "rle"],STICK=["appareil_holo", "appareil_retro", "axolotl", "azulejo", "canard_parapluie", "chat_appareil", "chat_assis", "chat_bain", "chat_citron", "chat_couronne", "chat_dodo", "chat_licorne", "chat_nata", "chat_neige", "chat_tasse", "chat_trophee", "citron", "citron_cristal", "citron_duo", "citron_tranche", "coeur", "croissant", "etoile", "flamme", "fleur", "fraise", "glace_citron", "grenouille", "hamster", "lapin_fraise", "limonade", "lune", "macarons", "maison_champi", "nata", "nata_cafe", "nata_cannelle", "nata_doree", "nata_holo", "nuage", "panda_boba", "pellicule", "polaroid", "sapin", "sardinha", "tournesol", "tram"];</script>
-<script src="js/base.js?v=8884502ac6"></script>
-<script src="js/schemas.js?v=8884502ac6"></script>
-<script src="cours/c1.js?v=8884502ac6"></script>
-<script src="cours/c3.js?v=8884502ac6"></script>
-<script src="cours/p2.js?v=8884502ac6"></script>
-<script src="cours/p3.js?v=8884502ac6"></script>
-<script src="cours/timg.js?v=8884502ac6"></script>
-<script src="cours/tfor.js?v=8884502ac6"></script>
-<script src="cours/tsto.js?v=8884502ac6"></script>
-<script src="cours/tsav.js?v=8884502ac6"></script>
-<script src="cours/cht.js?v=8884502ac6"></script>
-<script src="cours/cgv.js?v=8884502ac6"></script>
-<script src="cours/ang.js?v=8884502ac6"></script>
-<script src="js/calculs.js?v=8884502ac6"></script>
-<script src="js/app.js?v=8884502ac6"></script>
-<script src="js/boutique.js?v=8884502ac6"></script>
+<script src="js/base.js?v=539c6e9a4e"></script>
+<script src="js/schemas.js?v=539c6e9a4e"></script>
+<script src="cours/c1.js?v=539c6e9a4e"></script>
+<script src="cours/c3.js?v=539c6e9a4e"></script>
+<script src="cours/p2.js?v=539c6e9a4e"></script>
+<script src="cours/p3.js?v=539c6e9a4e"></script>
+<script src="cours/timg.js?v=539c6e9a4e"></script>
+<script src="cours/tfor.js?v=539c6e9a4e"></script>
+<script src="cours/tsto.js?v=539c6e9a4e"></script>
+<script src="cours/tsav.js?v=539c6e9a4e"></script>
+<script src="cours/cht.js?v=539c6e9a4e"></script>
+<script src="cours/cgv.js?v=539c6e9a4e"></script>
+<script src="cours/ang.js?v=539c6e9a4e"></script>
+<script src="js/calculs.js?v=539c6e9a4e"></script>
+<script src="js/app.js?v=539c6e9a4e"></script>
+<script src="js/boutique.js?v=539c6e9a4e"></script>
 </body>
 </html>
