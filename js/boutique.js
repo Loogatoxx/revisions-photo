@@ -115,19 +115,26 @@ const PALIERS=[
  [21,"sticker","nata_doree","Nata dorée"],
  [30,"bandeau","arcenciel","Bandeau arc-en-ciel"],
  [50,"sticker","chat_nata","Chat et nata"],
- [100,"sticker","chat_trophee","Chat champion"]
-].filter(([,t,k])=>t!=="sticker"||STICKERS.some(s=>s[0]===k));
+ [100,"sticker","chat_trophee","Chat champion"],
+ /* objets de la salle des trophées, seulement par les paliers */
+ [10,"objet","bougie_flamme","Bougie flamme"],
+ [40,"objet","fanion_flamme","Fanion flamme"],
+ [60,"objet","coussin_flamme","Coussin flamme"],
+ [80,"objet","lampe_flamme","Lampe flamme"],
+ [100,"trophee","flamme100","Trophée des 100 jours"],
+ [125,"objet","statue_flamme","Statue flamme dorée"]
+].filter(([,t,k])=>t!=="sticker"||STICKERS.some(s=>s[0]===k)).sort((a,b)=>a[0]-b[0]);
 const record=()=>Math.max(save.streak.best||0,save.streak.n||0);
 const palierDe=(type,k)=>PALIERS.find(p=>p[1]===type&&p[2]===k);
 const debloque=(type,k)=>{const p=palierDe(type,k);return!p||record()>=p[0]};
 const prochain=()=>PALIERS.find(p=>record()<p[0]);
-const imgPalier=([,t,k])=>`<span class="pimg">${t==="sticker"?`<img src="img/st-${k}.webp" alt="">`:`<span class="apercu ${t}" data-${t}="${k}"></span>`}</span>`;
+const imgPalier=([,t,k])=>`<span class="pimg">${t==="sticker"?`<img src="img/st-${k}.webp" alt="">`:t==="objet"?`<img src="img/o-${k}.webp" alt="">`:t==="trophee"?`<img src="img/t-${k}.webp" alt="">`:`<span class="apercu ${t}" data-${t}="${k}"></span>`}</span>`;
 /* Écran des paliers : une grille de 2 colonnes qui défile de haut en bas (plus de frise sur le côté) */
 function paliersVue(){
  const r=record();
  $("#boutique").innerHTML=`<div class="bar"><button class="back" data-boutique>Boutique</button><h2>Paliers de flamme</h2></div>
  <div class="today record">${flammeSVG(44,true)}<div><small>Ton record</small><b>${pl(r,"jour")} d'affilée</b></div>${infoBtn("paliers")}</div>
- ${bulle("paliers","Chaque palier de jours d'affilée t'offre un cadeau qu'on ne trouve nulle part ailleurs. Il arrive tout seul : les stickers vont dans ta réserve, les motifs et bandeaux se choisissent dans la boutique. Ce qui est débloqué le reste, même si ta série s'arrête.")}
+ ${bulle("paliers","Chaque palier de jours d'affilée t'offre un cadeau qu'on ne trouve nulle part ailleurs. Il arrive tout seul : les stickers vont dans ta réserve, les objets dans ta salle, le trophée dans ta vitrine, les motifs et bandeaux se choisissent dans la boutique. Ce qui est débloqué le reste, même si ta série s'arrête.")}
  <div class="grille-paliers">${PALIERS.map(p=>{const[j,,,nom]=p,ok=r>=j;return`<div class="palier${ok?" ok":""}">${imgPalier(p)}<b>${j} jours</b><small>${nom}</small><em>${ok?"Débloqué":`encore ${pl(j-r,"jour")}`}</em></div>`}).join("")}</div>`;
 }
 const verrou=j=>`<span class="etat verrou"><img class='ico i' src='img/i-flammeoff.webp' alt=''>${j} jours</span>`;
@@ -147,14 +154,16 @@ function appliqueStyle(){
 save.deco=save.deco||[];save.reserve=save.reserve||{};
 /* donne les cadeaux des paliers atteints et pas encore fêtés ; renvoie les nouveaux */
 function verifPaliers(){
- save.paliers=save.paliers||[];const neufs=[];
+ save.paliers=save.paliers||[];save.objets=save.objets||{};const neufs=[];
  for(const p of PALIERS)if(record()>=p[0]&&!save.paliers.includes(p[0])){
   save.paliers.push(p[0]);neufs.push(p);
-  if(p[1]==="sticker")save.reserve[p[2]]=(save.reserve[p[2]]||0)+1;else save.achats[p[1]+":"+p[2]]=1;
+  if(p[1]==="sticker")save.reserve[p[2]]=(save.reserve[p[2]]||0)+1;
+  else if(p[1]==="objet")save.objets[p[2]]=dayStr();
+  else if(p[1]!=="trophee")save.achats[p[1]+":"+p[2]]=1;/* le trophée, lui, est donné par la salle */
  }
  if(neufs.length)store();return neufs;
 }
-const phrasePaliers=L=>L.map(p=>`Palier ${p[0]} jours : tu débloques <b>${p[3]}</b>${p[1]==="sticker"?" (il t'attend dans ta réserve, dans « Décorer mon fond »)":" (à choisir dans la boutique)"} !`).join("<br>");
+const phrasePaliers=L=>L.map(p=>`Palier ${p[0]} jours : tu débloques <b>${p[3]}</b>${p[1]==="sticker"?" (il t'attend dans ta réserve, dans ton inventaire)":p[1]==="objet"?" (il t'attend dans ta salle)":p[1]==="trophee"?" (il rejoint ta vitrine)":" (à choisir dans la boutique)"} !`).join("<br>");
 /* record déjà atteint avant la mise à jour : cadeaux donnés au premier lancement, avec un message */
 {const L=verifPaliers();if(L.length)setTimeout(()=>toast(phrasePaliers(L)),1500)}
 function dessineDeco(){
@@ -270,7 +279,8 @@ function inventaire(){
  ${miens.length?`<div class="inv st">${miens.map(([k,n])=>{const colles=save.deco.filter(t=>t.k===k).length,res=save.reserve[k]||0;
   return res?`<button class="pastille" data-dadd="${k}" aria-label="Coller ${esc(n)}"><img src="img/st-${k}.webp" alt=""><small>${res} à coller</small></button>`
    :`<div class="pastille"><img src="img/st-${k}.webp" alt=""><small>${colles} collé${colles>1?"s":""}</small></div>`}).join("")}</div>`
-  :`<p class="tip">Pas encore de sticker : il y en a dans le rayon Stickers et dans la boutique du jour.</p>`}`;
+  :`<p class="tip">Pas encore de sticker : il y en a dans le rayon Stickers et dans la boutique du jour.</p>`}
+ ${collectionObjets()}`;
 }
 function boutique(r=null){
  /* même écran (achat, choix d'un style) : on garde la position, sinon on repart en haut */
@@ -305,6 +315,7 @@ function dessineBoutique(r){
   <li>Une erreur ne coûte rien : tu ne perds jamais de pièces en répondant.</li>
   <li>Un <b>gel</b> gratuit t'attend chaque semaine (2 au plus en réserve).</li>
   <li>La <b>boutique du jour</b> change à minuit : 3 exclusivités, qui reviennent de temps en temps. Les stickers <b>rares</b> sont holographiques et plus difficiles à croiser.</li>
+  <li>Dans <b>Ma salle</b>, tes pièces achètent la vitrine de tes trophées, des coffres d'objets de déco, et de la place en plus (Agrandir ma salle).</li>
   <li>Les <b>paliers de flamme</b> (3, 7, 14, 21, 30, 50 et 100 jours d'affilée) t'offrent des cadeaux qu'on ne peut pas acheter.</li>
   <li>Ce que tu achètes reste à toi. Seuls les stickers se paient à chaque exemplaire ; un sticker retiré va dans ta réserve et se recolle gratuitement.</li>
 </ul>`)}
@@ -317,6 +328,8 @@ function dessineBoutique(r){
   return`<div class="jcarte">${a_moi?`<span class="apercu ${a.type}" data-${a.type}="${a.k}"></span>`:`<button class="apercu ${a.type} essayable" data-${a.type}="${a.k}" data-essai="${a.type}|${a.k}|${a.prix}|${esc(a.nom)}" aria-label="Essayer ${esc(a.nom)}"><i>Essayer</i></button>`}<b>${a.nom}</b><small>${a.type==="motif"?"motif":"bandeau"}</small>${choisi?`<span class="etat on">Choisi</span>`:a_moi?`<button class="go alt mini" data-style="${a.type}|${a.k}">Choisir</button>`:`<button class="go mini" data-achat="${a.type}|${a.k}|${a.prix}"${save.pieces<a.prix?" disabled":""}>${piece} ${a.prix}</button>`}</div>`}).join("")}</div>
  <button class="palierbtn" data-paliers>${imgPalier(prochain()||PALIERS[PALIERS.length-1])}<span><b>Les paliers de flamme</b><small>${prochain()?`Prochain cadeau dans ${pl(prochain()[0]-record(),"jour")} : ${prochain()[3]}`:"Tout est débloqué, bravo !"}</small></span><i aria-hidden="true">›</i></button>
  <button class="palierbtn invbtn" data-rayon="inventaire"><span class="pimg"><img src="img/i-inventaire.webp" alt=""></span><span><b>Mon inventaire</b><small>Tout ce qui est à toi, à choisir en un toucher</small></span><i aria-hidden="true">›</i></button>
+ <button class="palierbtn coffrebtn" data-sal="coffres"><span class="pimg"><img src="img/c-bois-ferme.webp" alt=""></span><span><b>Les coffres de ta salle</b><small>Des objets pour décorer ta salle des trophées</small></span><i aria-hidden="true">›</i></button>
+ ${carteAgrandir()}
  <div class="rayons">${Object.entries(RAYONS).map(([k,[t,img,sous]])=>`<button class="rayon" data-rayon="${k}"><span class="rimg">${img()}</span><b>${t}</b><small>${sous()}</small></button>`).join("")}</div>`;
 }
 

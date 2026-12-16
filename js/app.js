@@ -61,22 +61,25 @@ setInterval(()=>{const e=$("#cd");if(e)e.innerHTML=texteMinuit();
  if(dayStr()!==jourAffiche){jourAffiche=dayStr();if(vue==="home")home();else majTop()}},20000);
 
 /* ---------- Écrans et navigation ---------- */
-const VUES=["bienvenue","home","matiere","revoir","boutique","progres","cours","play"];
+const VUES=["bienvenue","home","matiere","revoir","boutique","salle","progres","cours","play"];
 let vue="home";
 function show(id){
  clearInterval(tick);
  for(const s of VUES)$("#"+s).classList.toggle("hide",s!==id);
  document.body.dataset.vue=id;
- $("#tabs").classList.toggle("hide",!["home","matiere","revoir","boutique","progres"].includes(id));
+ $("#tabs").classList.toggle("hide",!["home","matiere","revoir","boutique","salle","progres"].includes(id));
  $$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
  majTop();
  if(!calm){const el=$("#"+id);el.classList.remove("entre");void el.offsetWidth;el.classList.add("entre")}
  if(vue!==id&&["matiere","cours","play"].includes(id))history.pushState({v:id},"");
  vue=id;window.scrollTo(0,0);
 }
+/* un grand nombre tient dans le compteur du bandeau : 12 400 devient « 12k », 1 250 000 « 1,2M »
+ (le nombre exact reste écrit dans la boutique) */
+const nbCourt=n=>n<10000?String(n):n<1e6?Math.floor(n/1000)+"k":(Math.floor(n/1e5)/10).toLocaleString("fr-FR")+"M";
 function majTop(){
  const s=save.streak,on=flammeOn();
- $("#chips").innerHTML=`<button class="chip${on?" on":""}" data-tab="progres" aria-label="${s.n} jours d'affilée">${flammeSVG(20,on)}<b>${s.n}</b></button><button class="chip piece" id="chipP" data-tab="boutique" aria-label="${save.pieces} pièces"><img class='ico i' src='img/i-piece.webp' alt=''><b>${save.pieces}</b></button>`;
+ $("#chips").innerHTML=`<button class="chip${on?" on":""}" data-tab="progres" aria-label="${s.n} jours d'affilée">${flammeSVG(20,on)}<b>${nbCourt(s.n)}</b></button><button class="chip piece" id="chipP" data-tab="boutique" aria-label="${save.pieces} pièces"><img class='ico i' src='img/i-piece.webp' alt=''><b>${nbCourt(save.pieces)}</b></button>`;
  const d=dues().length;$("#badge").textContent=d>99?"99+":d;$("#badge").classList.toggle("hide",!d);
 }
 function playShell(titre,retourVers){
@@ -459,6 +462,8 @@ function examen(scope){
  const finir=()=>{
   clearInterval(tick);const duree=mmss(),per=new Map(L.map(c=>[c,{ok:0,tot:0}]));let sur20=0;const errs=[];
   const gains=[];
+  /* le temps de l'examen compte comme temps de révision (au plus 1 min 30 par question) */
+  save.temps=(save.temps||0)+Math.min((Date.now()-t0)/1000,list.length*90);derniereRep=Date.now();
   for(const x of list){let ok=false,tienne="(pas de réponse)",bon="",ex="",part;
    if(x.opts){ok=x.a!=null&&x.opts[x.a].ok;if(x.a!=null)tienne=x.opts[x.a].t;bon=x.opts.find(o=>o.ok).t;ex=x.t==="quiz"?x.d[2]:x.t==="trous"?x.d[4]||"":x.d[0]+" = "+x.d[1];part=itemPart(x)}
    if(x.t==="vf"){ok=x.a!=null&&x.a===x.d[1];if(x.a!=null)tienne=x.a?"VRAI":"FAUX";bon=x.d[1]?"VRAI":"FAUX";ex=x.d[2];part=x.d[3]}
@@ -491,7 +496,8 @@ function progres(){
  $("#progres").innerHTML=`<h2 class="vt">Progrès</h2>
  <div class="streak">${flammeSVG(72,on)}<div><b>${pl(s.n,"jour")} d'affilée</b><span>Record : ${pl(s.best||0,"jour")}</span><span><img class='ico i' src='img/i-gel.webp' alt=''> ${s.gels}/2 gel${s.gels>1?"s":""} : ${s.gels>1?"ils protègent":s.gels?"il protège":""}${s.gels?" ta série si tu rates un jour.":"tu en reçois un chaque semaine."}</span></div></div>
  <div class="cal"><div class="calh">${["L","M","M","J","V","S","D"].map(j=>`<span>${j}</span>`).join("")}</div><div class="calg">${jours.map(d=>{const k=numDay(d),st=d>t?"futur":faits.has(k)?"fait":gels.has(k)?"gel":save.hist[k]?"un":"";return`<span class="${st}${d===t?" auj":""}" title="${k}">${st==="fait"?flammeSVG(16):st==="gel"?"<img class='ico i' src='img/i-gel.webp' alt=''>":new Date(d*864e5).getUTCDate()}</span>`}).join("")}</div></div>
- <div class="stats"><div><b>${total}</b><small>questions au total</small></div><div><b>${semaine}</b><small>cette semaine</small></div><div><b>${jour()}</b><small>aujourd'hui</small></div></div>
+ <div class="stats s4"><div><b>${total}</b><small>questions au total</small></div><div><b>${heures(save.temps||0)}</b><small>de révision en tout</small></div><div><b>${semaine}</b><small>cette semaine</small></div><div><b>${jour()}</b><small>aujourd'hui</small></div></div>
+ ${boutonTrophees()}
  <h3 class="mh">Maîtrise par cours</h3><div class="mlist">${COURS.map(c=>{const m=coursM(c);return`<button class="mrow2" data-c="${c.id}"><span>${esc(c.mat)}</span><span class="mbar"><i style="width:${m*100}%;background:${c.col}"></i></span><b>${pc(m)}</b></button>`}).join("")}</div>
  <h3 class="mh">Réglages</h3>
  <div class="set"><small>Objectif du jour</small><div class="seg">${GOALS.map(([n,l])=>`<button class="${g===n?"on":""}" data-goal="${n}">${l}<small>${n} questions</small></button>`).join("")}</div></div>
@@ -513,7 +519,7 @@ onGoal=({n,gel})=>{
 /* ---------- Tous les clics de l'app passent ici ---------- */
 document.addEventListener("click",e=>{
  const T=e.target;
- const tab=T.closest("[data-tab]");if(tab){({home,revoir:revoirView,progres,boutique})[tab.dataset.tab]();return}
+ const tab=T.closest("[data-tab]");if(tab){({home,revoir:revoirView,progres,boutique,salle:()=>salle()})[tab.dataset.tab]();return}
  const g=T.closest("[data-go]");if(g){const v=g.dataset.go;if(v==="hub"){playShell("Coin calculs","cours");calcHub();return}if(v==="revoir")return revoirView();if(v==="home"||!cur)return home();return cours(cur.id)}
  const x=T.closest("[data-cx]");if(x){runCx(x.dataset.cx);return}
  const l=T.closest("[data-lecon]");if(l){const[id,p]=l.dataset.lecon.split("|");lecon(id,/^\d+$/.test(p)?+p:p);return}

@@ -110,8 +110,11 @@ function pieceOK(cle){
  if(e[0]>=MAX_PIECES_Q)return false;
  e[0]++;return true;
 }
+/* temps de révision : le temps entre deux réponses, plafonné à 1 minute (une pause ne compte pas) */
+let derniereRep=0;
+function chrono(){const t=Date.now();save.temps=(save.temps||0)+(derniereRep?Math.min(60,(t-derniereRep)/1000):10);derniereRep=t}
 function compte(ok,k,muet,cle){
- note(k,ok);
+ note(k,ok);chrono();save.rep=(save.rep||0)+1;
  const d=dayStr(),avant=save.hist[d]||0;save.hist[d]=avant+1;
  const g=save.goal||20,s=save.streak;
  let fete=null;
@@ -128,6 +131,8 @@ function compte(ok,k,muet,cle){
  if(fete)gagne(10);
  if(!muet)retour(ok?"ok":"ko");
  if(fete&&onGoal)setTimeout(()=>onGoal(fete),ok?350:600);
+ /* les trophées : vérifiés juste après (l'examen enregistre sa note après ses 20 réponses) */
+ clearTimeout(compte.tv);compte.tv=setTimeout(()=>window.verifTrophees&&verifTrophees(),400);
 }
 /* Mode triche, pour tester sur le Mac seulement (adresse localhost + « ?triche ») : record de 100 jours
  (tous les paliers), série en cours de 100 jours, 2 gels et 99 999 pièces. Sans effet sur le site en ligne. */
