@@ -1,6 +1,6 @@
 # Révisions photo
 
-Une petite app de révision pour un BTS photo : 11 cours en courtes leçons (quiz, vrai ou faux,
+Une petite app de révision pour un BTS photo : des cours en courtes leçons (quiz, vrai ou faux,
 cartes, textes à trous, tri, calculs, vocabulaire d'anglais), une flamme par jour, des
 révisions espacées et des examens blancs.
 

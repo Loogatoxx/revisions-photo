@@ -21,7 +21,7 @@ const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let cur=null,tick=null;
 
 /* ---------- La mémoire : tout est gardé sur le téléphone (localStorage) ---------- */
-let save={};try{save=JSON.parse(localStorage.getItem("revphoto")||"{}")}catch(e){save={}}
+let save={};try{save=JSON.parse(localStorage.getItem("revphoto")||"{}")||{}}catch(e){save={}}/* « null » ou illisible : on repart de zéro au lieu de planter */
 const store=()=>{try{localStorage.setItem("revphoto",JSON.stringify(save))}catch(e){}};
 save.m=save.m||{};save.d=save.d||{};save.hist=save.hist||{};
 save.faits=save.faits||[];save.pieces=save.pieces||0;save.achats=save.achats||{};save.style=save.style||{motif:"pastilles",bandeau:"cyan"};save.streak=save.streak||{n:0,best:0,last:null,gels:0,gelDays:[]};
@@ -106,24 +106,29 @@ let onPieces=null;/* rempli par l'app : le petit « +1 » qui s'envole vers le c
 let lotPieces=null;/* l'examen additionne ses pièces pour un seul « +N » à la fin (au lieu de 20 « +1 » empilés) */
 function gagne(n){save.pieces=(save.pieces||0)+n;store();if(lotPieces)lotPieces.n+=n;else if(onPieces)onPieces(n)}
 /* Pièces : une même question rapporte 1 pièce au plus 3 fois, puis plus rien jusqu'à 1 h après la
- première pièce (pour qu'on ne refasse pas la même question en boucle juste pour gagner). Pas de
- message : la règle est expliquée dans la boutique (« Comment gagner des pièces ? »).
+ première pièce (pour qu'on ne refasse pas la même question en boucle juste pour gagner). Quand une
+ bonne réponse ne rapporte rien, une petite ligne dit pourquoi et dans combien de temps ça revient
+ (17/12/2026 : sans elle, Alyssa croyait à un bug). Les règles sont aussi dans la boutique.
  save.gainQ[clé] = [pièces déjà gagnées, heure de la première]. Le bonus du jour (10) n'est pas limité. */
 const PAUSE_PIECES=3600e3,MAX_PIECES_Q=3;
 save.gainQ=save.gainQ||{};save.vus=save.vus||{};
 for(const c in save.gainQ)if(Date.now()-save.gainQ[c][1]>=PAUSE_PIECES)delete save.gainQ[c];
+let refusPiece=null;/* la dernière bonne réponse qui n'a rien rapporté : {min} = minutes avant qu'elle rapporte à nouveau */
+let onSansPiece=null;/* rempli par l'app : le petit « +0 » gris près du compteur */
 function pieceOK(cle){
  if(!cle)return true;/* exercices tirés au hasard (calculs) : pas de clé, pas de limite */
  const t=Date.now();let e=save.gainQ[cle];
  if(!e||t-e[1]>=PAUSE_PIECES)e=save.gainQ[cle]=[0,t];
- if(e[0]>=MAX_PIECES_Q)return false;
+ if(e[0]>=MAX_PIECES_Q){refusPiece={min:Math.max(1,Math.ceil((e[1]+PAUSE_PIECES-t)/60000))};return false}
  e[0]++;return true;
 }
+/* la petite ligne sous l'explication, quand une bonne réponse n'a rien rapporté */
+const ligneSansPiece=()=>refusPiece?`<p class="sanspiece"><img src="img/i-piece.webp" alt=""><span>Pas de pièce cette fois : cette question t'en a déjà donné 3 dans l'heure. Elle en redonne dans ${refusPiece.min} min.</span></p>`:"";
 /* temps de révision : le temps entre deux réponses, plafonné à 1 minute (une pause ne compte pas) */
 let derniereRep=0;
 function chrono(){const t=Date.now();save.temps=(save.temps||0)+(derniereRep?Math.min(60,(t-derniereRep)/1000):10);derniereRep=t}
 function compte(ok,k,muet,cle){
- note(k,ok);chrono();save.rep=(save.rep||0)+1;
+ refusPiece=null;note(k,ok);chrono();save.rep=(save.rep||0)+1;
  const d=dayStr(),avant=save.hist[d]||0;save.hist[d]=avant+1;
  const g=save.goal||20,s=save.streak;
  let fete=null;
@@ -136,7 +141,7 @@ function compte(ok,k,muet,cle){
  /* on ne garde que 90 jours d'historique */
  const ks=Object.keys(save.hist);if(ks.length>90)ks.sort().slice(0,ks.length-90).forEach(x=>delete save.hist[x]);
  store();
- if(ok&&pieceOK(cle||k))gagne(1);
+ if(ok&&pieceOK(cle||k))gagne(1);else if(refusPiece&&!lotPieces&&onSansPiece)onSansPiece(refusPiece);
  if(fete)gagne(10);
  if(!muet)retour(ok?"ok":"ko");
  if(fete&&onGoal)setTimeout(()=>onGoal(fete),ok?350:600);

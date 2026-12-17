@@ -82,7 +82,7 @@ const GEN=[
 const near=(v,x)=>Math.abs(v-x)<=Math.abs(x)*0.02+0.01;
 const readNum=s=>parseFloat(String(s).replace(/[−–]/g,"-").replace(",",".").replace(/\s/g,""));
 /* un nombre affiché avec juste ce qu'il faut de décimales */
-const fx=x=>{const a=Math.abs(x);return fr(x,a>=100?0:a>=10?1:a>=1?2:3)};
+const fx=x=>{const a=Math.abs(x),s=fr(x,a>=100?0:a>=10?1:a>=1?2:3);return a>=1000?s.replace(/\d(?=(\d{3})+(?!\d))/g,"$&\u202f"):s};/* 12 500 € (espace fine insécable) : les montants du droit se lisent mieux */
 const withU=(v,u)=>fx(v)+(u==="°"?"°":u?" "+u:"");
 const calcRow=u=>`<div class="calcrow"><button type="button" class="pm" aria-label="Changer le signe">±</button><input class="ans" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Ta réponse${u?" en "+esc(u):""}" placeholder="Ta réponse"><span class="unit">${esc(u)}</span></div>`;
 const wirePm=root=>{const b=root.querySelector(".pm"),i=root.querySelector(".ans");b.onclick=()=>{const v=i.value.trim();i.value=/^[-−]/.test(v)?v.replace(/^[-−]\s*/,""):"−"+v;i.dispatchEvent(new Event("input"));i.focus()}};
@@ -95,7 +95,7 @@ const calcTip=(c,v)=>tipFor(c.ans,c.unit,v,c.mm);
 
 /* ============ La calculatrice du jeu ============
  Pour ne pas avoir à changer d'appli, ni se tromper entre degrés et radians : arctan donne des degrés. */
-const padHTML=()=>`<button type="button" class="go alt padb" id="padB"><img class='ico i' src='img/i-calculs.webp' alt=''> Calculatrice</button><div class="pad hide" id="pad"><div class="pscr"><small id="pacc">&nbsp;</small><b id="pdisp">0</b></div><div class="pkeys">${["C","x²","arctan","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",",","="].map(k=>`<button type="button" data-k="${k}"${["÷","×","−","+","="].includes(k)?' class="op"':""}>${k}</button>`).join("")}</div><button type="button" class="go" id="pUse">Mettre ce nombre dans ma réponse</button></div>`;
+const padHTML=()=>`<button type="button" class="go alt padb" id="padB"><img class='ico i' src='img/i-calculs.webp' alt=''> Calculatrice</button><div class="pad hide" id="pad"><div class="pscr"><small id="pacc">&nbsp;</small><b id="pdisp">0</b></div><div class="pkeys">${["C","x²","arctan","÷","log","10ˣ","1/x","⌫","7","8","9","×","4","5","6","−","1","2","3","+","±","0",",","="].map(k=>`<button type="button" data-k="${k}"${["÷","×","−","+","="].includes(k)?' class="op"':""}>${k}</button>`).join("")}</div><button type="button" class="go" id="pUse">Mettre ce nombre dans ma réponse</button></div>`;
 const wirePad=()=>{const B=$("#padB");if(!B)return;const P=$("#pad");B.onclick=()=>P.classList.toggle("hide");
  let disp="0",acc=null,op=null,fresh=true;
  const val=()=>readNum(disp);
@@ -110,6 +110,10 @@ const wirePad=()=>{const B=$("#padB");if(!B)return;const P=$("#pad");B.onclick=(
   else if(k==="±"){if(disp!=="0")disp=disp.startsWith("−")?disp.slice(1):"−"+disp}
   else if(k==="x²")set(val()*val())
   else if(k==="arctan")set(Math.atan(val())*180/Math.PI)
+  else if(k==="log")set(Math.log10(val()))/* log décimal ; 0 ou négatif : « erreur » */
+  else if(k==="10ˣ")set(Math.pow(10,val()))
+  else if(k==="1/x")set(1/val())
+  else if(k==="⌫"){if(!fresh){disp=disp.length>1?disp.slice(0,-1):"0";if(disp==="−")disp="0"}}
   else if(k==="="){if(op!=null){set(run(acc,op,val()));acc=null;op=null}}
   else{if(op!=null&&!fresh)set(run(acc,op,val()));acc=val();op=k;fresh=true}
   show()});

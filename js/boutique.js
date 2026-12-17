@@ -314,12 +314,12 @@ function dessineBoutique(r){
  ${bulle("pieces",`<ul>
   <li><b>1 pièce</b> par bonne réponse, dans tous les exercices : quiz, vrai ou faux, textes à trous, paires, cartes, calculs, examen (l'examen te les donne toutes à la fin).</li>
   <li><b>10 pièces</b> de bonus quand tu atteins ton objectif du jour (${save.goal||20} questions) : ta flamme s'allume.</li>
-  <li>Une même question rapporte <b>3 pièces au plus</b>. Ensuite elle se repose <b>1 heure</b> avant de rapporter à nouveau : change de questions ou de cours, tout le reste rapporte toujours.</li>
+  <li>Une même question rapporte <b>3 pièces au plus</b>. Ensuite elle se repose <b>1 heure</b> avant de rapporter à nouveau (une petite ligne te le dit, avec le temps qui reste) : change de questions ou de cours, tout le reste rapporte toujours.</li>
   <li>Les calculs changent à chaque fois : ils rapportent toujours.</li>
   <li>Une erreur ne coûte rien : tu ne perds jamais de pièces en répondant.</li>
   <li>Un <b>gel</b> gratuit t'attend chaque semaine (2 au plus en réserve).</li>
   <li>La <b>boutique du jour</b> change à minuit : 3 exclusivités, qui reviennent de temps en temps. Les stickers <b>rares</b> sont holographiques et plus difficiles à croiser : un seul exemplaire à chaque passage, il faut attendre qu'ils reviennent pour un 2ᵉ.</li>
-  <li>Pour <b>Ma salle</b>, tes pièces achètent ici la vitrine de tes trophées, des coffres d'objets de déco, et de la place en plus (Agrandir ma salle).</li>
+  <li>Pour <b>Ma salle</b>, tes pièces achètent ici la vitrine de tes trophées (puis de quoi l'agrandir quand elle est pleine), des coffres d'objets de déco, et de la place en plus (Agrandir ma salle).</li>
   <li>Les <b>paliers de flamme</b> (3, 7, 14, 21, 30, 50 et 100 jours d'affilée) t'offrent des cadeaux qu'on ne peut pas acheter.</li>
   <li>Ce que tu achètes reste à toi. Seuls les stickers se paient à chaque exemplaire ; un sticker retiré va dans ta réserve et se recolle gratuitement.</li>
 </ul>`)}
@@ -344,6 +344,14 @@ onPieces=n=>{
  const r=c.getBoundingClientRect(),p=document.createElement("span");
  p.className="plus"+(calm?" calme":"");p.innerHTML=`+${n} ${piece}`;/* animations réduites : il apparaît sans bouger */p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.bottom+6)+"px";
  document.body.appendChild(p);setTimeout(()=>p.remove(),1100);
+};
+
+/* une bonne réponse qui ne rapporte rien : « +0 » en gris, avec le temps de repos de la question */
+onSansPiece=r=>{
+ const c=$("#chipP");if(!c)return;const rc=c.getBoundingClientRect(),p=document.createElement("span");
+ p.className="plus zero"+(calm?" calme":"");p.innerHTML=`+0 ${piece} <small>repos ${r.min} min</small>`;p.style.top=(rc.bottom+6)+"px";p.style.left="0px";
+ document.body.appendChild(p);const w=p.getBoundingClientRect().width;/* centré sous le compteur, sans sortir de l'écran */
+ p.style.left=Math.min(innerWidth-w/2-8,Math.max(w/2+8,rc.left+rc.width/2))+"px";setTimeout(()=>p.remove(),1800);
 };
 
 document.addEventListener("click",e=>{
