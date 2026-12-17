@@ -156,12 +156,12 @@ const FONCTIONS={
 /* --- Les coffres : plus il est cher, plus les objets rares sortent souvent ---
  On ne tombe jamais deux fois sur le même objet : on tire seulement parmi ce qui manque. */
 const COFFRES=[
- {k:"bois",nom:"Coffre en bois",prix:40,chances:{commun:62,rare:25,epique:4,legendaire:1,exclusif:8}},
+ {k:"bois",nom:"Coffre en bois",prix:40,chances:{commun:62,rare:26,epique:4,legendaire:0,exclusif:8}},/* 17/12/2026 : plus de légendaire dans le bois (sans doublon, il finissait par sortir à 100 % pour 40 pièces) */
  {k:"or",nom:"Coffre doré",prix:120,chances:{commun:30,rare:38,epique:18,legendaire:4,exclusif:10}},
  {k:"royal",nom:"Coffre royal",prix:300,chances:{commun:8,rare:30,epique:32,legendaire:15,exclusif:15}}
 ];
 const coffre=k=>COFFRES.find(c=>c.k===k);
-const contenuCoffre=c=>OBJETS.filter(o=>o[5]===""||o[5]===c.k);
+const contenuCoffre=c=>OBJETS.filter(o=>(o[5]===""||o[5]===c.k)&&(c.chances[o[3]]||0)>0);/* une rareté à 0 % n'est pas dans ce coffre */
 const aObjet=k=>!!(save.objets&&save.objets[k]);
 const manque=c=>contenuCoffre(c).filter(o=>!aObjet(o[0]));
 /* les chances réelles maintenant : seulement les raretés où il te manque encore quelque chose */
@@ -180,7 +180,7 @@ function tirage(c){
 
 /* --- Les trophées, comme sur Steam : un trophée verrouillé montre sa condition et où tu en es --- */
 /* chaque cours a son propre trophée (un nouveau cours prend celui de sa matière en attendant le sien) */
-const IMG_COURS={ang:"anglais",c1:"sciences",c3:"c3",cgv:"cg",cht:"tp",p2:"p2",p3:"p3",tfor:"tfor",timg:"timg",tsav:"tsav",tsto:"tsto",sen:"sen",dr1:"dr1",dr2:"dr2",dr3:"dr3",dr4:"dr4",dr5:"dr5",cpv:"cpv",cpv2:"cpv2"};
+const IMG_COURS={ang:"anglais",c1:"sciences",c3:"c3",cgv:"cg",cht:"tp",p2:"p2",p3:"p3",tfor:"tfor",timg:"timg",tsav:"tsav",tsto:"tsto",sen:"sen",dr1:"dr1",dr2:"dr2",dr3:"dr3",dr4:"dr4",dr5:"dr5",dr6:"dr6",cpv:"cpv",cpv2:"cpv2"};
 const IMG_GROUPE={sciences:"sciences",techno:"techno",tp:"tp",cg:"cg",anglais:"anglais",droit:"dr1",cpv:"cpv"};
 const heures=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,"0")}`:`${m} min`};
 const meilleurExam=()=>Math.max(-1,...Object.keys(save).filter(k=>k.startsWith("ex_")).map(k=>save[k]).filter(n=>typeof n==="number"));
@@ -664,7 +664,7 @@ function carteAgrandir(){
 /* pour l'inventaire de la boutique : pas de bouton vers la salle, juste la collection d'un coup d'œil */
 function collectionObjets(){
  const a=OBJETS.filter(o=>aObjet(o[0])).length,poses=Object.values(save.salle);
- const ou=o=>o[5]===""?"Dans les coffres":o[5]==="palier"?`Flamme de ${(PALIERS.find(p=>p[2]===o[0])||[])[0]} jours`
+ const ou=o=>o[5]===""?(o[3]==="legendaire"?"Coffres doré et royal":"Dans les coffres"):o[5]==="palier"?`Flamme de ${(PALIERS.find(p=>p[2]===o[0])||[])[0]} jours`
   :o[5]==="trophees"?`${(SPECIAUX.find(x=>x.k===o[0])||{}).n} trophées`:`Coffre ${{bois:"en bois",or:"doré",royal:"royal"}[o[5]]}`;
  return`<div class="mhl"><h3 class="mh">Mes objets de déco</h3><span class="compte">${a} sur ${OBJETS.length}</span>${infoBtn("invobj")}</div>
  ${bulle("invobj","Ceux que tu n'as pas encore restent cachés, comme dans les coffres, avec l'endroit où les trouver. <b>Touche une carte pour la retourner</b> : derrière, ce que fait l'objet. Pour les placer, va dans <b>Ma salle</b> et touche <b>Arranger</b>.")}
@@ -683,7 +683,7 @@ const dateFr=d=>{const[a,m,j]=d.split("-");return`${+j} ${["janvier","février",
 function coffresVue(){
  $("#salle").innerHTML=`${barreSalle("Les coffres")}
  <div class="bourse"><img src="img/i-tas.webp" alt="" onerror="this.src='img/i-piece.webp'"><div><small>Tes pièces</small><b>${save.pieces}</b></div>${infoBtn("coffres","Comment marchent les coffres")}</div>
- ${bulle("coffres",`<ul><li>Un coffre te donne <b>un objet</b> pour décorer ta salle.</li><li>Tu ne tombes <b>jamais deux fois</b> sur le même objet : quand tu as tout trouvé, le coffre est complet.</li><li>Plus le coffre est cher, plus les objets <b>rares</b> sortent souvent. Les chances sont écrites dans chaque coffre.</li><li>Certains objets n'existent <b>que dans un seul coffre</b>.</li><li>Un coffre en bois, c'est à peu près 20 minutes de révision.</li></ul>`)}
+ ${bulle("coffres",`<ul><li>Un coffre te donne <b>un objet</b> pour décorer ta salle.</li><li>Tu ne tombes <b>jamais deux fois</b> sur le même objet : quand tu as tout trouvé, le coffre est complet.</li><li>Plus le coffre est cher, plus les objets <b>rares</b> sortent souvent. Les chances sont écrites dans chaque coffre.</li><li>Certains objets n'existent <b>que dans un seul coffre</b>, et les <b>légendaires</b> ne sortent que des coffres doré et royal.</li><li>Un coffre en bois, c'est à peu près 20 minutes de révision.</li></ul>`)}
  <div class="coffres">${COFFRES.map(c=>{const t=contenuCoffre(c).length,m=manque(c).length,fini=!m;
   return`<div class="coffre"><button class="cimg" data-sal="coffre:${c.k}" aria-label="Voir le contenu"><img src="img/c-${c.k}-ferme.webp" alt=""></button>
   <div class="cinfo"><b>${c.nom}</b><small>${t-m} sur ${t} objets trouvés</small><button class="lien" data-sal="coffre:${c.k}">Voir le contenu</button></div>
@@ -694,7 +694,7 @@ function coffreVue(k){
  const L=contenuCoffre(c).sort((a,b)=>Object.keys(RAR).indexOf(a[3])-Object.keys(RAR).indexOf(b[3]));
  $("#salle").innerHTML=`${barreSalle(c.nom,"coffres")}
  <div class="today"><img class="mhead" src="img/c-${k}-ouvert.webp" alt=""><div><small>${manque(c).length?"Tes chances à la prochaine ouverture":"Coffre complet"}</small><span class="chances">${chancesActuelles(c).map(([r,p])=>`<span class="rar r-${r}">${RAR[r]} ${p} %</span>`).join("")}</span></div>${infoBtn("chances","Comment sont calculées les chances")}</div>
- ${bulle("chances",`Au départ : ${Object.entries(c.chances).map(([r,p])=>`${RAR[r].toLowerCase()} ${p} %`).join(", ")}. Comme tu ne retombes jamais sur un objet que tu as déjà, une rareté dont tu as tout trouvé disparaît, et les autres montent d'autant.`)}
+ ${bulle("chances",`Au départ : ${Object.entries(c.chances).filter(([,p])=>p>0).map(([r,p])=>`${RAR[r].toLowerCase()} ${p} %`).join(", ")}. Comme tu ne retombes jamais sur un objet que tu as déjà, une rareté dont tu as tout trouvé disparaît, et les autres montent d'autant.`)}
  <div class="contenu">${L.map(o=>{const a=aObjet(o[0]);
   return`<div class="obj r-${o[3]}${a?"":" cache"}">${a?`<img src="${imgObjet(o[0])}" alt="">`:`<span class="noir"><img src="img/i-mystere.webp" alt=""></span>`}<b>${a?esc(o[1]):"???"}</b><small>${RAR[o[3]]}${FONCTIONS[o[0]]?" · interactif":""}</small></div>`}).join("")}</div>
  ${manque(c).length?`<div class="two cta"><button class="go" data-ouvrir="${k}"${save.pieces<c.prix?" disabled":""}>Ouvrir · <img class="ico i" src="img/i-piece.webp" alt=""> ${c.prix}</button></div>`:`<p class="tip c">Tu as tout trouvé dans ce coffre, bravo !</p>`}`;

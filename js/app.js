@@ -1,5 +1,5 @@
 /* ============ L'app : accueil, cours, chemin, leçons, méthodes, révisions, examens, progrès ============ */
-const ORDRE_COURS=["c1","c3","sen","p2","p3","timg","tfor","tsto","tsav","cht","dr1","dr2","dr3","dr4","dr5","cpv","cpv2","cgv","ang"];/* même ordre que ORDRE dans outils/fabrique_site.py */
+const ORDRE_COURS=["c1","c3","sen","p2","p3","timg","tfor","tsto","tsav","cht","dr1","dr2","dr3","dr4","dr5","dr6","cpv","cpv2","cgv","ang"];/* même ordre que ORDRE dans outils/fabrique_site.py */
 COURS.sort((a,b)=>ORDRE_COURS.indexOf(a.id)-ORDRE_COURS.indexOf(b.id));
 const GROUPES=[["sciences","Sciences","Chimie, sensito et physique"],["techno","Technologie","Images, fichiers et stockage"],["tp","TP équipements","La chambre technique"],["droit","Droit et gestion","L'entreprise du photographe"],["cpv","CPV","Analyse d'images : animalité et visagéité"],["cg","Culture générale","Thème 2027 : le vrai du faux"],["anglais","Anglais","Oral, analyse et vocabulaire"]];
 const byId=id=>COURS.find(c=>c.id===id);

@@ -3,6 +3,7 @@
 const COURS=[];
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
+document.addEventListener("touchstart",()=>{},{passive:true});/* Safari iPhone n'applique :active (l'effet d'appui des boutons) que si la page écoute touchstart ; passive : ne bloque jamais le défilement */
 /* Bulles d'info : un petit bouton bleu « i » ouvre une bulle d'explication, au lieu d'un paragraphe
  toujours affiché. Une seule bulle ouverte à la fois ; toucher ailleurs la ferme. */
 const infoBtn=(id,quoi="Plus d'infos")=>`<button class="info" data-info="${id}" aria-expanded="false" aria-label="${quoi}"><img src="img/i-info.webp" alt=""></button>`;
