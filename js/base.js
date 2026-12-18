@@ -21,9 +21,9 @@ const pl=(n,mot)=>n+" "+mot+(n>1?"s":"");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let cur=null,tick=null;
 
-/* ---------- La mémoire : tout est gardé sur le téléphone (localStorage) ---------- */
+/* ---------- La mémoire : gardée sur l'appareil (localStorage), et copiée en ligne par synchro.js ---------- */
 let save={};try{save=JSON.parse(localStorage.getItem("revphoto")||"{}")||{}}catch(e){save={}}/* « null » ou illisible : on repart de zéro au lieu de planter */
-const store=()=>{try{localStorage.setItem("revphoto",JSON.stringify(save))}catch(e){}};
+const store=()=>{if(window.syDort)return;/* onglet endormi : un autre onglet a la main (synchro.js) */try{localStorage.setItem("revphoto",JSON.stringify(save))}catch(e){}typeof syModifie==="function"&&syModifie()};/* syModifie : la copie en ligne (synchro.js) */
 save.m=save.m||{};save.d=save.d||{};save.hist=save.hist||{};
 save.faits=save.faits||[];save.pieces=save.pieces||0;save.achats=save.achats||{};save.style=save.style||{motif:"pastilles",bandeau:"cyan"};save.streak=save.streak||{n:0,best:0,last:null,gels:0,gelDays:[]};
 /* demande à iOS de ne pas effacer ces données (sans garantie, mais ça ne coûte rien) */

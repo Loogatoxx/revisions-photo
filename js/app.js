@@ -1,7 +1,7 @@
 /* ============ L'app : accueil, cours, chemin, leçons, méthodes, révisions, examens, progrès ============ */
-const ORDRE_COURS=["c1","c3","sen","p2","p3","timg","tfor","tsto","tsav","cht","dr1","dr2","dr3","dr4","dr5","dr6","cpv","cpv2","cgv","ang"];/* même ordre que ORDRE dans outils/fabrique_site.py */
+const ORDRE_COURS=["c1","c3","sen","p2","p3","timg","tfor","tsto","tsav","cht","dr1","dr2","dr3","dr4","dr5","dr6","cpv","cpv2","cpv3","cgv","ang"];/* même ordre que ORDRE dans outils/fabrique_site.py */
 COURS.sort((a,b)=>ORDRE_COURS.indexOf(a.id)-ORDRE_COURS.indexOf(b.id));
-const GROUPES=[["sciences","Sciences","Chimie, sensito et physique"],["techno","Technologie","Images, fichiers et stockage"],["tp","TP équipements","La chambre technique"],["droit","Droit et gestion","L'entreprise du photographe"],["cpv","CPV","Analyse d'images : animalité et visagéité"],["cg","Culture générale","Thème 2027 : le vrai du faux"],["anglais","Anglais","Oral, analyse et vocabulaire"]];
+const GROUPES=[["sciences","Sciences","Chimie, sensito et physique"],["techno","Technologie","Images, fichiers et stockage"],["tp","TP équipements","La chambre technique"],["droit","Droit et gestion","L'entreprise du photographe"],["cpv","CPV","Analyse d'images : animalité, visage et corps"],["cg","Culture générale","Thème 2027 : le vrai du faux"],["anglais","Anglais","Oral, analyse et vocabulaire"]];
 const byId=id=>COURS.find(c=>c.id===id);
 /* icône dessinée d'un chapitre (les matières à un seul cours reprennent l'icône de leur matière) */
 const iconeCours=c=>`<img src="img/i-${{cgv:"m-cg",ang:"m-anglais"}[c.id]||"c-"+c.id}.webp" alt="">`;
@@ -74,6 +74,7 @@ function show(id){
  if(!calm){const el=$("#"+id);el.classList.remove("entre");void el.offsetWidth;el.classList.add("entre")}
  if(vue!==id&&["matiere","cours","play"].includes(id))history.pushState({v:id},"");
  vue=id;window.scrollTo(0,0);
+ typeof syVue==="function"&&syVue(id);
 }
 /* un grand nombre tient dans le compteur du bandeau : 12 400 devient « 12k », 1 250 000 « 1,2M »
  (le nombre exact reste écrit dans la boutique) */
@@ -94,7 +95,7 @@ const AIDE_INSTALL=`Dans Safari, touche le bouton <b>Partager</b> (le carré ave
 function bienvenue(){
  $("#bienvenue").innerHTML=`<div class="welcome"><div class="wm">${MASCOTTE}</div><h2>Bienvenue !</h2><p>Tous tes cours à réviser, en petites leçons de 3 à 5 minutes.</p>
  <ul class="feat"><li><img class='ico i' src='img/i-livre.webp' alt=''> <b>${COURS.length} cours</b>, rangés par matière, avec un chemin conseillé.</li><li><img class='ico i' src='img/i-quiz.webp' alt=''> Plein de façons d'apprendre : quiz, vrai ou faux, cartes, textes à trous, tri, calculs…</li><li>${flammeSVG(18)} Une <b>flamme</b> par jour où tu atteins ton objectif. Chaque semaine, tu reçois un <b>gel</b> <img class='ico i' src='img/i-gel.webp' alt=''> : il protège ta série si tu rates un jour.</li></ul>
- <h3 class="mh">Ton objectif chaque jour ?</h3><div class="choice">${GOALS.map(([n,l,t])=>`<button class="go alt" data-goal="${n}"><b>${l} : ${n} questions</b><small>${t}</small></button>`).join("")}</div><p class="tip">Tu pourras le changer quand tu veux, dans « Progrès ».</p></div>`;
+ <h3 class="mh">Ton objectif chaque jour ?</h3><div class="choice">${GOALS.map(([n,l,t])=>`<button class="go alt" data-goal="${n}"><b>${l} : ${n} questions</b><small>${t}</small></button>`).join("")}</div><p class="tip">Tu pourras le changer quand tu veux, dans « Progrès ».</p>${typeof syBloc==="function"&&SY_OK?`<button class="go alt sySuite" data-sy="relier"><img class='ico i' src='img/i-coche.webp' alt=''> J'ai déjà commencé sur un autre appareil<small>récupère ta progression avec un code</small></button>`:""}</div>`;
  show("bienvenue");
 }
 
@@ -427,7 +428,7 @@ function jeuCalc(c,tot=6){
   const q=G[n%G.length]();
   $("#stage").innerHTML=`${head(n,tot,score)}${q.ill?illC(q.ill,c):""}<p class="q">${esc(q.q)}</p><form class="calc" id="cf">${calcRow(q.unit)}<div class="two"><button type="button" class="go alt" id="hintC"><img class='ico i' src='img/i-indice.webp' alt=''> Indice</button><button class="go" type="submit">Vérifier</button></div></form>${padHTML()}<div class="expl hide" id="hintBox"><b>La formule :</b> ${esc(q.hint)}${ref(q.part,c)}</div><div id="after"></div>`;
   wirePm($("#cf"));wirePad();$("#hintC").onclick=()=>$("#hintBox").classList.toggle("hide");
-  $("#cf").onsubmit=e=>{e.preventDefault();if($("#next"))return;const v=readNum($("#cf .ans").value);
+  $("#cf").onsubmit=e=>{e.preventDefault();if($("#next"))return $("#next").click();const v=readNum($("#cf .ans").value);
    if(isNaN(v)){$("#after").innerHTML=`<div class="expl">Écris un nombre (avec une virgule si besoin).</div>`;return}
    const ok=near(v,q.ans);compte(ok);/* nombres tirés au hasard : pas de limite de pièces (règle de la boutique) */if(ok)score++;else miss.push(q);
    let tip="";if(!ok){tip=calcTip(q,v);const tr=(q.traps||[]).find(z=>near(v,z.v));if(!tip&&tr)tip="Ta réponse : on la trouve si on a "+tr.why+"."}
@@ -516,9 +517,10 @@ function progres(){
  <h3 class="mh">Réglages</h3>
  <div class="set"><small>Objectif du jour</small><div class="seg">${GOALS.map(([n,l])=>`<button class="${g===n?"on":""}" data-goal="${n}">${l}<small>${n} questions</small></button>`).join("")}</div></div>
  <div class="set row"><span><img class='ico i' src='img/i-son.webp' alt=''> Sons</span><button class="tog${save.snd===false?"":" on"}" data-set="snd" role="switch" aria-checked="${save.snd!==false}"><i></i></button></div>
- <div class="set row"><span><img class='ico i' src='img/i-vibre.webp' alt=''> Vibrations<small>sur iPhone : un petit « tic », selon la version d'iOS</small></span><button class="tog${save.hap===false?"":" on"}" data-set="hap" role="switch" aria-checked="${save.hap!==false}"><i></i></button></div>
- <div class="set"><small><img class='ico i' src='img/i-installer.webp' alt=''> Installer l'app</small><p>${installee()?"L'app est installée sur ton écran d'accueil. <img class='ico i' src='img/i-pouce.webp' alt=''>":AIDE_INSTALL}</p></div>
- <p class="note">Les questions viennent de tes fiches de révision : en cas de doute, la fiche fait foi. Ta progression reste sur ce téléphone.</p>`;
+ ${ios||matchMedia("(pointer:coarse)").matches?`<div class="set row"><span><img class='ico i' src='img/i-vibre.webp' alt=''> Vibrations<small>sur iPhone : un petit « tic », selon la version d'iOS</small></span><button class="tog${save.hap===false?"":" on"}" data-set="hap" role="switch" aria-checked="${save.hap!==false}"><i></i></button></div>`:""}
+ ${typeof syBloc==="function"?syBloc():""}
+ <div class="set"><small><img class='ico i' src='img/i-installer.webp' alt=''> Installer l'app</small><p>${installee()?"L'app est installée sur ton écran d'accueil. <img class='ico i' src='img/i-pouce.webp' alt=''>":ios?AIDE_INSTALL:"Sur ordinateur, garde cette page dans tes favoris. Dans Chrome ou Edge, tu peux aussi l'installer avec le bouton « Installer » au bout de la barre d'adresse."}</p></div>
+ <p class="note">Les questions viennent de tes fiches de révision : en cas de doute, la fiche fait foi. Ta progression est gardée sur cet appareil${typeof sy!=="undefined"&&sy&&sy.cle?" et copiée en ligne":""}.</p>`;
  show("progres");
 }
 
@@ -546,6 +548,12 @@ document.addEventListener("click",e=>{
  const go=T.closest("[data-goal]");if(go){save.goal=+go.dataset.goal;store();son("tap");vue==="progres"?progres():home();return}
  const st=T.closest("[data-set]");if(st){const k=st.dataset.set;save[k]=save[k]===false;store();st.classList.toggle("on",save[k]!==false);st.setAttribute("aria-checked",save[k]!==false);if(save[k]!==false){son("ok");if(k==="hap")vibre("ok")}return}
  if(T.closest("[data-noinstall]")){save.noInstall=1;store();home();return}
+});
+/* Sur ordinateur (18/12/2026) : les touches 1 à 9 choisissent une réponse, Entrée passe à la question suivante */
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||vue!=="play"||e.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(/^[1-9]$/.test(e.key)){const b=$$("#stage .opts .opt").filter(x=>!x.disabled&&x.offsetParent)[+e.key-1];if(b){e.preventDefault();b.click()}return}
+ if(e.key==="Enter"){const n=$("#next");if(n&&!n.disabled&&document.activeElement!==n){e.preventDefault();n.click()}}
 });
 /* une image qui manque (icône pas encore générée…) reste invisible au lieu de s'afficher cassée */
 document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.style.visibility="hidden"},true);

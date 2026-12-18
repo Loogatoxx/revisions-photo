@@ -180,7 +180,7 @@ function tirage(c){
 
 /* --- Les trophées, comme sur Steam : un trophée verrouillé montre sa condition et où tu en es --- */
 /* chaque cours a son propre trophée (un nouveau cours prend celui de sa matière en attendant le sien) */
-const IMG_COURS={ang:"anglais",c1:"sciences",c3:"c3",cgv:"cg",cht:"tp",p2:"p2",p3:"p3",tfor:"tfor",timg:"timg",tsav:"tsav",tsto:"tsto",sen:"sen",dr1:"dr1",dr2:"dr2",dr3:"dr3",dr4:"dr4",dr5:"dr5",dr6:"dr6",cpv:"cpv",cpv2:"cpv2"};
+const IMG_COURS={ang:"anglais",c1:"sciences",c3:"c3",cgv:"cg",cht:"tp",p2:"p2",p3:"p3",tfor:"tfor",timg:"timg",tsav:"tsav",tsto:"tsto",sen:"sen",dr1:"dr1",dr2:"dr2",dr3:"dr3",dr4:"dr4",dr5:"dr5",dr6:"dr6",cpv:"cpv",cpv2:"cpv2",cpv3:"cpv3"};
 const IMG_GROUPE={sciences:"sciences",techno:"techno",tp:"tp",cg:"cg",anglais:"anglais",droit:"dr1",cpv:"cpv"};
 const heures=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${String(m).padStart(2,"0")}`:`${m} min`};
 const meilleurExam=()=>Math.max(-1,...Object.keys(save).filter(k=>k.startsWith("ex_")).map(k=>save[k]).filter(n=>typeof n==="number"));
@@ -340,7 +340,9 @@ function fermeVisite(retour=true){
  if(retour)(({home,revoir:revoirView,progres,boutique})[vueAvant]||home)();
 }
 function bulleVisite(html,ms,type=""){
- const b=$("#visite .vbulle");b.innerHTML=html;b.dataset.type=type;b.classList.add("on");
+ /* une icône éventuelle, puis tout le texte dans un seul bloc : sinon chaque morceau (texte, <b>+</b>…)
+ devient une colonne de la bulle (18/12/2026) */
+ const b=$("#visite .vbulle");b.innerHTML=html.replace(/^(\s*<img[^>]*>)?\s*([\s\S]*)$/,(m,i,t)=>(i||"")+"<span>"+t+"</span>");b.dataset.type=type;b.classList.add("on");
  clearTimeout(bulleVisite.t);if(ms)bulleVisite.t=setTimeout(()=>b.classList.remove("on"),ms);
 }
 /* fait glisser la pièce pour qu'une place soit bien en vue */
@@ -674,7 +676,7 @@ function collectionObjets(){
   return`<button class="obj r-${o[3]}" data-retourne aria-pressed="false" aria-label="${esc(o[1])} : retourner la carte"><img src="${imgObjet(o[0])}" alt=""><b>${esc(o[1])}</b><small>${o[2]==="compagnon"||poses.includes(o[0])?"Dans ta salle":"Rangé"}</small>${dosCarte(o[0])}</button>`}).join("")}</div>`;
 }
 function boutonTrophees(){
- const n=Object.keys(save.trophees).length,der=TROPHEES.filter(t=>save.trophees[t.id]).sort((a,b)=>save.trophees[a.id]<save.trophees[b.id]?-1:1).at(-1);
+ const n=Object.keys(save.trophees).length,der=TROPHEES.filter(t=>save.trophees[t.id]).sort((a,b)=>save.trophees[a.id]<save.trophees[b.id]?-1:1).pop();
  return`<button class="palierbtn" data-sal="trophees"><span class="pimg"><img src="${der?imgTrophee(der):"img/t-flamme100.webp"}" alt=""></span><span><b>Mes trophées</b><small>${n} sur ${TROPHEES.length} débloqués</small></span><i aria-hidden="true">›</i></button>`;
 }
 const dateFr=d=>{const[a,m,j]=d.split("-");return`${+j} ${["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]}`};
@@ -781,7 +783,8 @@ function colleStk(k){
  if(!(save.reserve[k]>0))return;
  /* il se colle au milieu de ce qu'on voit, sur le mur */
  const sc=$("#visite .scene"),h=sc.clientHeight,fin=PARTIES[taille()-1].fin;
- const x=Math.min(fin-4,Math.max(4,(sc.scrollLeft+sc.clientWidth/2)/h*100));
+ const decal=sc.querySelector(".monde")?.offsetLeft||0;/* pièce centrée sur un grand écran (18/12/2026) */
+ const x=Math.min(fin-4,Math.max(4,(sc.scrollLeft+sc.clientWidth/2-decal)/h*100));
  save.reserve[k]--;save.salleStick.push({k,x,y:Math.round(26+Math.random()*16),r:Math.round(Math.random()*24-12),s:1});
  choixStk=save.salleStick.length-1;store();son("tap");dessineMonde();dessineMurBarre();
 }
