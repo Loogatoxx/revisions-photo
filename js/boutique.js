@@ -179,10 +179,14 @@ function dessineDeco(){
 appliqueStyle();
 
 /* Mode « Décorer » : les pages s'effacent, on fait glisser les stickers ; un toucher en choisit un,
- deux curseurs règlent son angle (-180° à 180°) et sa taille (×0,5 à ×2,2), un bouton le retire. */
-let choixDeco=-1;
+ deux curseurs règlent son angle (-180° à 180°) et sa taille (×0,5 à ×2,2), un bouton le retire.
+ 18/12/2026 (Carlos) : un sticker qu'on pose (acheté ou pris dans la réserve) n'est collé qu'avec « Ok » ; tant qu'il
+ ne l'est pas, toucher un autre sticker de la réserve l'ÉCHANGE (le premier retourne dans la réserve) au lieu de le
+ coller d'office. Après « Ok », on peut en poser d'autres ; « Fini » revient à l'écran de base. */
+let choixDeco=-1,nouveauDeco=-1;/* nouveauDeco : le sticker qu'on est en train de poser (pas encore collé avec « Ok ») */
 function decorer(ajout){
- if(ajout){save.deco.push({k:ajout,x:30+Math.random()*40,y:30+Math.random()*35,r:Math.round(Math.random()*30-15),s:1});choixDeco=save.deco.length-1;store()}
+ if(!ajout&&!document.body.classList.contains("decore"))nouveauDeco=-1;/* on entre dans le mode sans nouveau sticker : rien en cours de pose */
+ if(ajout){save.deco.push({k:ajout,x:30+Math.random()*40,y:30+Math.random()*35,r:Math.round(Math.random()*30-15),s:1});choixDeco=nouveauDeco=save.deco.length-1;store()}
  document.body.classList.add("decore");dessineDeco();marqueChoix();
  let b=document.getElementById("decoBarre");
  if(!b){b=document.createElement("div");b.id="decoBarre";document.body.appendChild(b)}
@@ -191,7 +195,7 @@ function decorer(ajout){
  b.innerHTML=`<p id="dMsg" class="hide"></p>
  <div class="dtools"><label><span>Angle</span><input type="range" id="dAngle" min="-180" max="180" step="1" aria-label="Angle du sticker"></label><label><span>Taille</span><input type="range" id="dTaille" min="0.5" max="2.2" step="0.05" aria-label="Taille du sticker"></label></div>
  <div class="dbas"><div class="dtray">${miens.map(([k,n])=>`<button data-dadd="${k}" aria-label="Recoller ${n}"><img src="img/st-${k}.webp" alt="">${save.reserve[k]>1?`<i>${save.reserve[k]}</i>`:""}</button>`).join("")}</div>
- <button class="dbtn" data-dt="retire">Retirer</button><button class="dbtn" data-dt="vue">${document.body.classList.contains("fondseul")?"Tout voir":"Fond seul"}</button><button class="dbtn fini" data-dt="fini">Fini</button></div>`;
+ <button class="dbtn" data-dt="retire">Retirer</button><button class="dbtn" data-dt="vue">${document.body.classList.contains("fondseul")?"Tout voir":"Fond seul"}</button>${nouveauDeco>=0&&save.deco[nouveauDeco]?`<button class="dbtn fini" data-dt="ok">Ok</button>`:`<button class="dbtn fini" data-dt="fini">Fini</button>`}</div>`;
  /* les curseurs agissent en direct sur le sticker choisi ; on enregistre quand on les lâche */
  const ang=b.querySelector("#dAngle"),tai=b.querySelector("#dTaille");
  const regle=(champ,v)=>{const t=save.deco[choixDeco];if(!t)return;t[champ]=+v;const e=document.querySelector(`#deco .stk[data-i="${choixDeco}"]`);if(e)e.style.setProperty(champ==="r"?"--r":"--s",champ==="r"?v+"deg":v)};
@@ -213,6 +217,8 @@ function marqueChoix(){
  if(!ang)return;
  ang.disabled=tai.disabled=!t;
  if(t){t.r=((t.r%360)+540)%360-180;ang.value=t.r;tai.value=t.s}/* ramène l'angle entre -180 et 180 */
+ /* 18/12/2026 (Carlos) : pour un sticker qu'on est en train de poser, « Ne pas coller » ; pour un sticker déjà collé, « Retirer » */
+ const rb=document.querySelector('#decoBarre [data-dt="retire"]');if(rb)rb.textContent=t&&choixDeco===nouveauDeco?"Ne pas coller":"Retirer";
  placeBarre();
 }
 let tire=null;
@@ -368,9 +374,10 @@ document.addEventListener("click",e=>{
   const ex=type==="sticker"?STICKERS.find(s=>s[0]===k)?.[2]:[...MOTIFS,...BANDEAUX].find(m=>m[0]===k&&m[4]);/* exclusivité : seulement le jour où elle est en boutique */
   if(ex&&!duJour(type,k)){toast("Cet article n'est plus dans la boutique du jour. Il reviendra !");return}
   if(type==="sticker"&&estRare(k)&&rarePris(k)){toast("Tu as déjà ton exemplaire de ce sticker rare. Pour un 2ᵉ, attends qu'il revienne dans la boutique du jour !");return}
-  if(type==="sticker"&&save.deco.length>=20){toast("20 stickers au maximum sur le fond : retire-en un d'abord.");return}
   if(type==="gel"){if(save.streak.gels>=2)return;save.streak.gels++;}
-  else if(type==="sticker"){save.pieces-=px;if(estRare(k))save.rares={...save.rares,[k]:dayStr()};store();son("ok");vibre("ok");decorer(k);msgDeco("Acheté ! Fais-le glisser où tu veux.");return}
+  /* 19/12/2026 (Carlos) : un sticker acheté va dans l'inventaire, sans ouvrir la pose : on peut en acheter plusieurs
+   d'affilée ; on le colle ensuite depuis l'inventaire (Boutique › Mon inventaire) */
+  else if(type==="sticker"){save.pieces-=px;if(estRare(k))save.rares={...save.rares,[k]:dayStr()};save.reserve[k]=(save.reserve[k]||0)+1;store();son("ok");vibre("ok");boutique(rayon);toast("Acheté ! Il t'attend dans ton inventaire, prêt à coller.");return}
   else{save.achats[type+":"+k]=1;save.style[type]=k;}
   if(essai){essai=null;document.getElementById("essai")?.remove()}
   save.pieces-=px;store();son("ok");vibre("ok");appliqueStyle();boutique(rayon);
@@ -379,14 +386,19 @@ document.addEventListener("click",e=>{
  const st=e.target.closest("[data-style]");
  if(st){const[type,k]=st.dataset.style.split("|");save.style[type]=k;store();son("tap");appliqueStyle();boutique(rayon);return}
  const add=e.target.closest("[data-dadd]");
- if(add){const k=add.dataset.dadd;if(!(save.reserve[k]>0))return;if(save.deco.length>=20){msgDeco("20 stickers au maximum : retire-en un d'abord.");return}
-  save.reserve[k]--;son("tap");decorer(k);return}
+ if(add){const k=add.dataset.dadd;if(!(save.reserve[k]>0))return;
+  const p=save.deco[nouveauDeco];
+  if(nouveauDeco>=0&&p){/* un sticker est en cours de pose : on l'échange, il n'est pas collé (il retourne dans la réserve) */
+   if(p.k===k)return;save.reserve[p.k]=(save.reserve[p.k]||0)+1;save.reserve[k]--;p.k=k;choixDeco=nouveauDeco;store();son("tap");decorer();return}
+  if(save.deco.length>=20){msgDeco("20 stickers au maximum : retire-en un d'abord.");return}
+  save.reserve[k]--;son("tap");decorer(k);msgDeco("Place-le où tu veux, puis touche Ok.");return}
  const dt=e.target.closest("[data-dt]");if(!dt)return;
  const t=save.deco[choixDeco],op=dt.dataset.dt;
  if(op==="ouvre")return decorer();
  if(op==="vue"){document.body.classList.toggle("fondseul");dt.textContent=document.body.classList.contains("fondseul")?"Tout voir":"Fond seul";son("tap");return}
- if(op==="fini"){document.body.classList.remove("decore","fondseul");choixDeco=-1;document.getElementById("decoBarre").remove();dessineDeco();store();if(vue==="boutique")boutique(rayon);return}
+ if(op==="ok"){nouveauDeco=choixDeco=-1;store();son("ok");vibre("tap");decorer();msgDeco("Collé ! Choisis-en un autre en bas, ou touche Fini.");return}
+ if(op==="fini"){document.body.classList.remove("decore","fondseul");choixDeco=nouveauDeco=-1;document.getElementById("decoBarre").remove();dessineDeco();store();if(vue==="boutique")boutique(rayon);return}
  if(!t){msgDeco("Touche d'abord un sticker.");return}
- if(op==="retire"){save.reserve[t.k]=(save.reserve[t.k]||0)+1;save.deco.splice(choixDeco,1);choixDeco=-1;store();son("tap");decorer();if(!save.vus.reserve){save.vus.reserve=1;store();msgDeco("Rangé dans ta réserve (en bas) : tu peux le recoller sans repayer.")}return}
+ if(op==="retire"){save.reserve[t.k]=(save.reserve[t.k]||0)+1;save.deco.splice(choixDeco,1);nouveauDeco=choixDeco===nouveauDeco?-1:choixDeco<nouveauDeco?nouveauDeco-1:nouveauDeco;choixDeco=-1;store();son("tap");decorer();if(!save.vus.reserve){save.vus.reserve=1;store();msgDeco("Rangé dans ta réserve (en bas) : tu peux le recoller sans repayer.")}return}
  store();son("tap");dessineDeco();marqueChoix();
 });
